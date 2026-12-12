@@ -1,0 +1,8 @@
+{
+  "appId": "com.ori.eretzir",
+  "appName": "ארץ עיר",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
