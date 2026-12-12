@@ -3,158 +3,502 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ארץ עיר - P2P</title>
+  <title>ארץ עיר</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&family=Suez+One&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --desk-bg: #2b2623;
+      --paper: #fdfbf7;
+      --paper-line: #cbd5e1;
+      --margin-red: #ef4444;
+      --ink-blue: #1e3a8a;
+      --ink-dark: #1e293b;
+      --ink-muted: #64748b;
+      --sticky-yellow: #fef08a;
+      --sticky-border: #eab308;
+      --stamp-green: #15803d;
+      --stamp-red: #b91c1c;
+      --stamp-purple: #6d28d9;
+      --stamp-amber: #b45309;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Rubik', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      margin: 0; background: var(--bg); color: var(--text);
-      display: flex; flex-direction: column; min-height: 100vh; padding: 14px;
+      margin: 0;
+      background-color: var(--desk-bg);
+      background-image: radial-gradient(#3d3632 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
     }
-    .container { max-width: 680px; width: 100%; margin: 0 auto; flex: 1; }
-    h1, h2, h3 { margin: 0 0 12px; text-align: center; }
-    .card {
-      background: var(--card); border-radius: 16px; padding: 18px;
-      margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+
+    /* Notebook Sheet Container */
+    .notebook {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      min-height: calc(100vh - 20px);
+      background-color: var(--paper);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        var(--paper-line) 31px,
+        var(--paper-line) 32px
+      );
+      border-radius: 6px 16px 16px 6px;
+      box-shadow:
+        -6px 0 0 #e2e8f0,
+        -10px 6px 24px rgba(0, 0, 0, 0.45);
+      padding: 16px 46px 28px 18px;
+      overflow-x: hidden;
     }
+
+    /* Classic Red Margin Line (Right side for RTL) */
+    .notebook::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 34px;
+      width: 2px;
+      background: rgba(239, 68, 68, 0.55);
+      pointer-events: none;
+    }
+
+    /* Punched Binder Holes along Right Edge */
+    .binder-holes {
+      position: absolute;
+      top: 24px;
+      bottom: 24px;
+      right: 8px;
+      width: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .binder-holes span {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--desk-bg);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      min-height: 36px;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink-dark);
+      background: #fff;
+      color: var(--ink-dark);
+      box-shadow: 2px 2px 0 var(--ink-dark);
+      cursor: pointer;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink-dark);
+    }
+
+    h1 {
+      font-family: 'Suez One', 'Rubik', serif;
+      font-size: 32px;
+      margin: 0;
+      text-align: center;
+      color: var(--ink-blue);
+      letter-spacing: 0.5px;
+      text-shadow: 1px 1px 0 rgba(30, 58, 138, 0.15);
+      flex: 1;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0 0 12px;
+      text-align: center;
+      color: var(--ink-blue);
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      text-decoration-color: rgba(30, 58, 138, 0.35);
+      text-underline-offset: 5px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 14px 0 8px;
+      text-align: center;
+      color: var(--ink-dark);
+    }
+
+    .section-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    /* Pen-on-Paper Inputs */
     input[type="text"] {
-      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--card-light);
-      background: #0f172a; color: var(--text); font-size: 16px; margin-bottom: 10px;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-bottom: 2px solid var(--ink-blue);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink-blue);
+      font-size: 17px;
+      font-weight: 700;
+      border-radius: 6px 6px 0 0;
+      margin-bottom: 10px;
+      transition: background 0.15s;
     }
-    input[type="text"]:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    input[type="text"]::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      background: #eff6ff;
+      border-bottom-color: #2563eb;
+    }
+
+    /* Hand-drawn / Sketch Buttons */
     button {
-      width: 100%; padding: 13px; border-radius: 10px; border: none;
-      background: var(--accent); color: #0f172a; font-weight: 700; font-size: 16px;
-      cursor: pointer; transition: 0.15s; margin-bottom: 8px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--ink-dark);
+      background: #dbeafe;
+      color: var(--ink-blue);
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink-dark);
+      transition: transform 0.1s, box-shadow 0.1s;
+      margin-bottom: 8px;
     }
-    button:hover { background: var(--accent-hover); color: #fff; }
-    button.secondary { background: var(--card-light); color: var(--text); }
-    button.danger { background: var(--danger); color: #fff; }
-    button.success { background: var(--success); color: #052e16; }
-    button.small { padding: 6px 10px; font-size: 13px; width: auto; margin: 0; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .row { display: flex; gap: 10px; align-items: center; }
-    .letter-badge {
-      font-size: 56px; font-weight: 900; width: 92px; height: 92px;
-      background: linear-gradient(135deg, var(--accent), #818cf8);
-      color: #0f172a; border-radius: 22px; display: flex; align-items: center;
-      justify-content: center; margin: 0 auto 14px; box-shadow: 0 6px 20px rgba(56,189,248,0.35);
+    button:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink-dark);
     }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 500px) { .grid { grid-template-columns: 1fr; } }
-    .cat-box label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    button.secondary {
+      background: #f1f5f9;
+      color: var(--ink-dark);
+    }
+    button.success {
+      background: #dcfce7;
+      color: var(--stamp-green);
+      border-color: var(--stamp-green);
+      box-shadow: 3px 3px 0 var(--stamp-green);
+    }
+    button.danger {
+      background: #fee2e2;
+      color: var(--stamp-red);
+      border-color: var(--stamp-red);
+      box-shadow: 3px 3px 0 var(--stamp-red);
+    }
+    button.small {
+      padding: 5px 9px;
+      font-size: 12px;
+      width: auto;
+      margin: 0;
+      box-shadow: 2px 2px 0 var(--ink-dark);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Sticky Note for Room Code */
+    .sticky-note {
+      background: var(--sticky-yellow);
+      border: 1.5px solid var(--sticky-border);
+      border-radius: 4px 4px 16px 4px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 3px 4px 10px rgba(0,0,0,0.12);
+      margin: 10px auto 14px;
+      max-width: 280px;
+      transform: rotate(-1deg);
+    }
+    .code-text {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: var(--ink-dark);
+      user-select: all;
+      margin: 4px 0;
+    }
+
+    /* Stamped Letter Box */
+    .letter-stamp {
+      font-family: 'Suez One', 'Rubik', serif;
+      font-size: 54px;
+      width: 88px;
+      height: 88px;
+      margin: 4px auto 14px;
+      border: 3.5px solid var(--ink-blue);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--ink-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 4px 4px 0 rgba(30, 58, 138, 0.2);
+      transform: rotate(-2deg);
+    }
+    .letter-stamp.rolling {
+      border-color: var(--stamp-red);
+      color: var(--stamp-red);
+      transform: rotate(2deg) scale(1.05);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .cat-box label {
+      color: var(--ink-dark);
+      font-size: 14px;
+    }
+
     .player-pill {
-      display: inline-flex; align-items: center; gap: 6px; background: var(--card-light);
-      padding: 6px 12px; border-radius: 99px; font-size: 14px; margin: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1.5px solid var(--ink-blue);
+      color: var(--ink-blue);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 4px;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { border-bottom: 1px solid var(--card-light); padding: 8px 6px; text-align: right; }
-    th { color: var(--accent); font-size: 13px; }
-    .pts-15 { color: #a855f7; font-weight: 800; }
-    .pts-10 { color: var(--success); font-weight: 700; }
-    .pts-5 { color: var(--warning); font-weight: 700; }
-    .pts-0 { color: var(--danger); font-weight: 700; }
-    .hidden { display: none !important; }
-    .code-box {
-      font-size: 28px; letter-spacing: 6px; font-weight: 900; text-align: center;
-      background: #0f172a; padding: 12px; border-radius: 12px; border: 2px dashed var(--accent);
-      margin: 10px 0; user-select: all;
+
+    /* Notebook Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+      background: rgba(255,255,255,0.85);
     }
+    th, td {
+      border: 1.5px solid #94a3b8;
+      padding: 7px 6px;
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: var(--ink-dark);
+      font-weight: 800;
+    }
+    td.cat-col {
+      font-weight: 800;
+      background: #f8fafc;
+      white-space: nowrap;
+    }
+
+    /* Teacher Pen Score Circles */
+    .score-circle {
+      display: inline-block;
+      min-width: 24px;
+      padding: 1px 5px;
+      border-radius: 99px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1.5px solid currentColor;
+      margin-right: 4px;
+    }
+    .pts-15 { color: var(--stamp-purple); background: #f3e8ff; }
+    .pts-10 { color: var(--stamp-green); background: #dcfce7; }
+    .pts-5  { color: var(--stamp-amber); background: #fef3c7; }
+    .pts-0  { color: var(--stamp-red); background: #fee2e2; }
+
     .dispute-banner {
-      background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning);
-      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      background: var(--sticky-yellow);
+      border: 2px solid var(--sticky-border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 3px 3px 0 rgba(180, 83, 9, 0.3);
     }
+
+    .podium-card {
+      background: #fff;
+      border: 2px solid var(--ink-dark);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 3px 3px 0 var(--ink-dark);
+    }
+    .podium-1 { background: #fef9c3; border-color: #ca8a04; font-size: 21px; }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-<div class="container">
-  <h1>🌍 ארץ עיר - P2P</h1>
+<div class="notebook">
+  <div class="binder-holes">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
 
-  <!-- LOBBY SCREEN -->
-  <div id="screen-lobby" class="card">
-    <label>השם שלך במשחק:</label>
+  <!-- TOP HEADER WITH MENU ARROW & SOUND TOGGLE -->
+  <div class="top-bar">
+    <button id="btn-back-menu" class="nav-btn hidden" title="חזרה לתפריט הראשי">↩ תפריט</button>
+    <div id="header-spacer" style="width:74px;"></div>
+    <h1>🌍 ארץ עיר</h1>
+    <button id="btn-sound" class="nav-btn" title="צלילים">🔊</button>
+  </div>
+
+  <!-- 1. LOBBY SCREEN -->
+  <div id="screen-lobby" class="section-box">
+    <label>השם שלך במחברת:</label>
     <input type="text" id="player-name" placeholder="לדוגמה: אורי" maxlength="16" />
 
     <div class="row">
       <button id="btn-create">צור חדר (מארח)</button>
-      <button id="btn-solo" class="secondary">מצב בדיקה (שחקן 1)</button>
+      <button id="btn-solo" class="secondary">בדיקה לבד (1 שחקן)</button>
     </div>
 
-    <hr style="border-color: var(--card-light); margin: 16px 0;" />
-    <label>הצטרפות לחדר קיים (קוד בן 4 אותיות):</label>
+    <hr style="border:none; border-top: 1.5px dashed #94a3b8; margin: 14px 0;" />
+
+    <label>יש לך קוד מחבר? (4 אותיות):</label>
     <div class="row">
-      <input type="text" id="join-code" placeholder="ABCD" maxlength="4" style="text-transform:uppercase; margin:0; text-align:center; font-weight:bold; letter-spacing:3px;" />
-      <button id="btn-join" style="margin:0; width: 45%;">הצטרף</button>
+      <input type="text" id="join-code" placeholder="ABCD" maxlength="4" style="text-transform:uppercase; margin:0; text-align:center; font-weight:900; letter-spacing:4px;" />
+      <button id="btn-join" class="success" style="margin:0; width: 45%;">הצטרף</button>
     </div>
-    <p id="lobby-status" style="color: var(--warning); text-align:center; font-size:14px; margin-top:10px;"></p>
+    <p id="lobby-status" style="color: var(--stamp-red); font-weight:700; text-align:center; font-size:14px; margin:10px 0 0;"></p>
   </div>
 
-  <!-- WAITING ROOM -->
-  <div id="screen-room" class="card hidden">
-    <h2>חדר המתנה (עד 4 שחקנים)</h2>
-    <div class="code-box" id="display-room-code">----</div>
-    <p style="text-align:center; color:var(--muted); font-size:13px;">שלח את הקוד לחברים שלך כדי שיתחברו</p>
-    <div id="players-list" style="text-align:center; margin: 14px 0;"></div>
+  <!-- 2. WAITING ROOM -->
+  <div id="screen-room" class="section-box hidden">
+    <h2>חדר המתנה (עד 4 שחקנים • 5 סיבובים)</h2>
+    <div class="sticky-note">
+      <div style="font-size:12px; font-weight:700; color:#854d0e;">קוד החדר להזמנה:</div>
+      <div class="code-text" id="display-room-code">----</div>
+      <button id="btn-copy-code" class="small secondary" style="margin-top:4px;">📋 העתק קוד</button>
+    </div>
+
+    <div id="players-list" style="text-align:center; margin: 12px 0;"></div>
+
     <div id="host-controls" class="hidden">
-      <button id="btn-start-round" class="success">התחל סיבוב חדש 🎲</button>
+      <button id="btn-start-round" class="success">התחל משחק (5 סיבובים) 🎲</button>
     </div>
-    <p id="guest-wait-msg" class="hidden" style="text-align:center; color:var(--muted);">ממתין למארח שיתחיל את הסיבוב...</p>
+    <p id="guest-wait-msg" class="hidden" style="text-align:center; color:var(--ink-muted); font-weight:700;">ממתין למארח שיתחיל את המשחק...</p>
   </div>
 
-  <!-- GAMEPLAY SCREEN -->
-  <div id="screen-game" class="card hidden">
-    <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
-      <span id="round-label" style="color:var(--muted); font-weight:bold;">סיבוב 1</span>
-      <span id="timer-label" style="color:var(--accent); font-weight:bold;">00:00</span>
+  <!-- 3. GAMEPLAY SCREEN -->
+  <div id="screen-game" class="section-box hidden">
+    <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
+      <span id="round-label" style="color:var(--ink-blue); font-weight:900;">סיבוב 1 מתוך 5</span>
+      <span id="timer-label" style="color:var(--ink-dark); font-weight:800; font-variant-numeric: tabular-nums;">00:00</span>
     </div>
-    <div class="letter-badge" id="current-letter">א</div>
+
+    <div class="letter-stamp" id="current-letter">א</div>
 
     <div class="grid" id="categories-form"></div>
 
     <button id="btn-stop" class="danger" style="margin-top: 14px; font-size: 18px;">🛑 סטופ! סיימתי</button>
   </div>
 
-  <!-- RESULTS & DISPUTES SCREEN -->
-  <div id="screen-results" class="card hidden">
+  <!-- 4. ROUND RESULTS & DISPUTES SCREEN -->
+  <div id="screen-results" class="section-box hidden">
     <h2 id="results-title">תוצאות סיבוב</h2>
 
     <!-- Active Dispute Vote Box -->
     <div id="active-dispute-box" class="dispute-banner hidden">
-      <div id="dispute-text" style="font-weight:bold; margin-bottom:8px;"></div>
+      <div id="dispute-text" style="font-weight:800; margin-bottom:8px; color:var(--ink-dark);"></div>
       <div class="row" id="dispute-vote-btns">
         <button class="success small" onclick="castDisputeVote(true)">👍 מאשר תשובה</button>
         <button class="danger small" onclick="castDisputeVote(false)">👎 פוסל תשובה</button>
       </div>
-      <div id="dispute-status" style="font-size:13px; color:var(--muted); margin-top:6px;"></div>
+      <div id="dispute-status" style="font-size:13px; font-weight:700; color:#854d0e; margin-top:6px;"></div>
     </div>
 
     <div style="overflow-x:auto;">
       <table id="results-table"></table>
     </div>
 
-    <h3 style="margin-top:18px;">טבלת ניקוד מצטברת</h3>
+    <h3>ניקוד מצטבר</h3>
     <div id="scoreboard" style="text-align:center; margin-bottom:14px;"></div>
 
     <div id="host-next-controls" class="hidden">
       <button id="btn-next-round" class="success">סיבוב הבא ➡️</button>
     </div>
-    <p id="guest-next-msg" class="hidden" style="text-align:center; color:var(--muted);">ממתין למארח לסיבוב הבא...</p>
+    <p id="guest-next-msg" class="hidden" style="text-align:center; color:var(--ink-muted); font-weight:700;">ממתין למארח להמשך...</p>
+  </div>
+
+  <!-- 5. FINAL 5-ROUND PODIUM SCREEN -->
+  <div id="screen-gameover" class="section-box hidden">
+    <h2>🏆 סיכום 5 סיבובים — המנצחים!</h2>
+    <div id="podium-list" style="margin: 14px 0;"></div>
+
+    <div id="host-rematch-controls" class="hidden">
+      <button id="btn-rematch" class="success">🔄 משחק חדש (5 סיבובים נוספים)</button>
+    </div>
+    <button id="btn-podium-menu" class="secondary">↩ חזרה לתפריט הראשי</button>
   </div>
 </div>
 
 <script>
+const MAX_ROUNDS = 5;
+
 const CATEGORIES = [
   { id: 'country', label: 'ארץ' },
   { id: 'city', label: 'עיר' },
@@ -168,19 +512,54 @@ const CATEGORIES = [
 
 const LETTERS = ['א','ב','ג','ד','ה','ו','ז','ח','ט','י','כ','ל','מ','נ','ס','ע','פ','צ','ק','ר','ש','ת'];
 
-// Core built-in dictionary (expandable via JSON import)
+// Expanded Built-In Hebrew Dictionary
 const DICT = {
   country: ["אוסטרליה","אוסטריה","אוקראינה","אורוגוואי","אזרבייג'ן","איטליה","איי בהאמה","איי מרשל","אינדונזיה","איסלנד","איראן","אירלנד","אל סלוודור","אלבניה","אלג'יריה","אנדורה","אנגולה","אנטיגואה וברבודה","אסטוניה","אפגניסטן","אקוודור","ארגנטינה","אריתריאה","ארמניה","ארצות הברית","אתיופיה","בהוטן","בולגריה","בוליביה","בוסניה והרצגובינה","בוטסואנה","בורונדי","בורקינה פאסו","בחריין","בלגיה","בליז","בלארוס","בנגלדש","בנין","ברבדוס","ברוניי","ברזיל","בריטניה","ג'יבוטי","ג'מייקה","גאורגיה","גאנה","גבון","גואטמלה","גיאנה","גינאה","גינאה ביסאו","גינאה המשוונית","גמביה","גרמניה","גרנדה","דומיניקה","דנמרק","דרום אפריקה","דרום סודאן","האיטי","הודו","הולנד","הונגריה","הונדורס","הפיליפינים","הרפובליקה הדומיניקנית","הרפובליקה המרכז אפריקאית","וותיקן","וייטנאם","ונואטו","ונצואלה","זימבבואה","זמביה","חוף השנהב","טג'יקיסטן","טובאלו","טוגו","טונגה","טורקיה","טורקמניסטן","טנזניה","טרינידד וטובגו","יוון","יפן","ירדן","ישראל","כווית","כף ורדה","לאוס","לבנון","לוב","לוקסמבורג","לטביה","ליבריה","ליטא","ליכטנשטיין","לסוטו","מאוריטניה","מאוריציוס","מאלי","מדגסקר","מוזמביק","מולדובה","מונגוליה","מונטנגרו","מונקו","מזרח טימור","מיאנמר","מיקרונזיה","מלאווי","מלדיביים","מלזיה","מלטה","מצרים","מקדוניה הצפונית","מקסיקו","מרוקו","נאורו","נורווגיה","ניגריה","ניו זילנד","ניז'ר","ניקרגואה","נמיביה","נפאל","סאו טומה ופרינסיפה","סודאן","סווזילנד","סומליה","סוריה","סורינאם","סיירה לאון","סין","סינגפור","סיישל","סלובניה","סלובקיה","סמואה","סן מרינו","סנגל","סנט וינסנט והגרנדינים","סנט לוסיה","סנט קיטס ונוויס","ספרד","סרביה","סרי לנקה","עומאן","עיראק","ערב הסעודית","פולין","פולינזיה","פורטוגל","פיג'י","פינלנד","פלאו","פנמה","פפואה גינאה החדשה","פקיסטן","פרגוואי","פרו","צ'אד","צ'ילה","צ'כיה","צרפת","קובה","קולומביה","קומורו","קונגו","קוסטה ריקה","קוריאה הדרומית","קוריאה הצפונית","קזחסטן","קטאר","קירגיזסטן","קיריבטי","קמבודיה","קמרון","קנדה","קניה","קפריסין","קרואטיה","רואנדה","רומניה","רוסיה","שוודיה","שווייץ","תאילנד","תוניסיה","תימן"],
-  city: ["אופקים","אור יהודה","אור עקיבא","אילת","אלעד","אריאל","אשדוד","אשקלון","באר שבע","בית שאן","בית שמש","בני ברק","בת ים","גבעת שמואל","גבעתיים","דימונה","הוד השרון","הרצליה","חדרה","חולון","חיפה","טבריה","טייבה","טירה","טירת כרמל","יבנה","יהוד","יקנעם","ירושלים","כפר יונה","כפר סבא","כרמיאל","לוד","מגדל העמק","מודיעין","מעלה אדומים","מעלות תרשיחא","נהריה","נוף הגליל","נס ציונה","נצרת","נשר","נתיבות","נתניה","סח'נין","עכו","עפולה","ערד","פתח תקווה","צפת","קלנסווה","קריית אונו","קריית אתא","קריית ביאליק","קריית גת","קריית ים","קריית מוצקין","קריית מלאכי","קריית שמונה","ראש העין","ראשון לציון","רהט","רחובות","רמלה","רמת גן","רמת השרון","רעננה","שדרות","שפרעם","תל אביב","לונדון","פריז","ניו יורק","מדריד","ברצלונה","רומא","ברלין","אמסטרדם","טוקיו","בייג'ינג","מוסקבה","קייב","קהיר","עמאן","ביירות","דמשק","בגדד","איסטנבול","אתונה","וינה","פראג","בודפשט","ורשה","ליסבון","בריסל","ציריך","ז'נבה","שטוקהולם","אוסלו","קופנהגן","הלסינקי","דבלין","טורונטו","מונטריאול","לוס אנג'לס","שיקגו","מיאמי","בוסטון","בואנוס איירס","ריו דה ז'ניירו","סאו פאולו","לימה","בוגוטה","סנטיאגו","סידני","מלבורן","בנגקוק","סינגפור","סיאול","מומבאי","ניו דלהי"],
+  city: ["אופקים","אור יהודה","אור עקיבא","אילת","אלעד","אריאל","אשדוד","אשקלון","באר שבע","בית שאן","בית שמש","בני ברק","בת ים","גבעת שמואל","גבעתיים","גדרה","גן יבנה","דימונה","הוד השרון","הרצליה","זכרון יעקב","חדרה","חולון","חיפה","טבריה","טייבה","טירה","טירת כרמל","יבנה","יהוד","יקנעם","ירושלים","כפר יונה","כפר סבא","כרמיאל","לוד","מגדל העמק","מודיעין","מזכרת בתיה","מעלה אדומים","מעלות תרשיחא","נהריה","נוף הגליל","נס ציונה","נצרת","נשר","נתיבות","נתניה","סח'נין","עכו","עפולה","ערד","פרדס חנה","פתח תקווה","צפת","קלנסווה","קריית אונו","קריית אתא","קריית ביאליק","קריית גת","קריית ים","קריית מוצקין","קריית מלאכי","קריית שמונה","ראש העין","ראש פינה","ראשון לציון","רהט","רחובות","רמלה","רמת גן","רמת השרון","רעננה","שדרות","שוהם","שפרעם","תל אביב","תל אביב יפו","לונדון","פריז","ניו יורק","מדריד","ברצלונה","רומא","ברלין","אמסטרדם","טוקיו","בייג'ינג","מוסקבה","קייב","קהיר","עמאן","ביירות","דמשק","בגדד","איסטנבול","אתונה","וינה","פראג","בודפשט","ורשה","ליסבון","בריסל","ציריך","ז'נבה","שטוקהולם","אוסלו","קופנהגן","הלסינקי","דבלין","טורונטו","מונטריאול","לוס אנג'לס","שיקגו","מיאמי","בוסטון","לאס וגאס","סן פרנסיסקו","בואנוס איירס","ריו דה ז'ניירו","סאו פאולו","לימה","בוגוטה","סנטיאגו","סידני","מלבורן","בנגקוק","סיאול","מומבאי","ניו דלהי"],
   animal: ["אריה","אוגר","אייל","אנטילופה","אלפקה","אנפה","ארנב","ארנבת","אפרוח","אלבטרוס","ברווז","ברבור","ברדלס","בונה","בבון","בז","ג'ירפה","גמל","גירית","גדי","גמל שלמה","גורילה","גחלילית","דב","דולפין","דרבן","דרור","דג","דבורה","דינוזאור","היפופוטם","האסקי","הרינג","וולאבי","וומבט","ורדינון","זברה","זאב","זיקית","זבוב","זרזיר","זמיר","חתול","חמור","חזיר","חילזון","חיפושית","חפרפרת","חסידה","חמוס","חולדה","חרגול","טיגריס","טווס","טונה","טרמיט","טלה","טפיר","ינשוף","יעל","יתוש","יונה","יחמור","יען","יגואר","כלב","כבשה","כריש","כלב ים","כנימה","כרוכיה","לווייתן","למה","לוטרה","לטאה","לביאה","למור","לאופרד","מדוזה","ממותה","מרבה רגליים","מקק","מוחן","נמר","נחש","נמלה","נשר","נמיה","סוס","סנאי","סרטן","סלמנדרה","סנונית","סוסון ים","עכבר","עכביש","עורב","עיט","עז","עגל","עקרב","עטלף","פרה","פיל","פינגווין","פרפר","פומה","פנתר","פלמינגו","פשפש","צב","צבוע","ציפור","צבי","צרעה","צפע","צפרדע","קוף","קרנף","קנגורו","קיפוד","קרפיון","קואלה","קרוקודיל","קוקייה","ראם","רוטוויילר","רב רגל","שועל","שפן","שרקן","שחף","שממית","שלדג","תרנגול","תרנגולת","תן","תנין","תוכי","תמנון","תולעת"],
-  plant: ["אבטיח","אגס","אננס","אקליפטוס","אורן","אלון","אלה","אשוח","אפונה","אפרסק","ברוש","בוטן","בננה","במיה","בזיליקום","בצל","ברוקולי","גזר","גפן","גרניום","גומא","דקל","דלעת","דובדבן","דוחן","הדס","היביסקוס","הרדוף","ורד","ויתניה","זית","זעתר","חמניה","חיטה","חסה","חציל","חבוש","חרצית","חרוב","טבק","טופח","יסמין","יבלית","כרוב","כרובית","כרכום","כלנית","כוסברה","לימון","לילך","לוטוס","לפת","מלון","מנטה","מרווה","משמש","מנגו","מלפפון","נענע","נקטרינה","נרקיס","נופר","סחלב","סקוויה","סלרי","סלק","עגבנייה","ערבה","עירית","עולש","פומלה","פיקוס","פטרוזיליה","פלפל","פטל","צבר","צבעוני","צנונית","צאלון","קקטוס","קישוא","קנה סוכר","קינמון","רימון","רקפת","רוזמרין","רותם","שיטה","שקד","שושן","שום","שעועית","תפוח","תפוז","תמר","תות","תאנה","תירס","תפוח אדמה"],
-  object: ["ארון","אוטו","אופניים","אולר","אונייה","אבן","אגרטל","אוזניות","בקבוק","בורג","בובה","בריכה","ברז","בלון","גביע","גדר","גשר","גרזן","גיטרה","גלגל","דלת","דלי","דומינו","דגל","דיו","הגה","הליקופטר","הדום","וילון","ויולה","וסט","זכוכית","זרקור","חבית","חוט","חצאית","חולצה","חלון","חרב","טבעת","טרקטור","טוש","טלוויזיה","טלפון","טישו","יהלום","ילקוט","יומן","ידית","כד","כדור","כרית","כוס","כיסא","כפית","כובע","לוח","לפיד","מזוודה","מסך","מיקרוגל","מקרר","מחשב","מפתח","מנורה","מטוס","מזלג","נעליים","נורה","נייר","סיר","ספה","ספר","סרגל","סכין","סירה","עיפרון","עט","עציץ","עגלה","פטיש","פסנתר","פנס","פעמון","פח","צדף","צלחת","צמיג","צעיף","קערה","קופסה","קסדה","קיר","רשת","רדיו","רכבת","רמקול","שולחן","שמיכה","שמלה","שעון","שטיח","תנור","תיק","תמונה","תוף"],
+  plant: ["אבטיח","אגס","אננס","אקליפטוס","אורן","אלון","אלה","אשוח","אפונה","אפרסק","אבוקדו","ארז","ברוש","בוטן","בננה","במיה","בזיליקום","בצל","ברוקולי","גזר","גפן","גרניום","גומא","דקל","דלעת","דובדבן","דוחן","הדס","היביסקוס","הרדוף","ורד","ויתניה","זית","זעתר","חמניה","חיטה","חסה","חציל","חבוש","חרצית","חרוב","טבק","טופח","יסמין","יבלית","כרוב","כרובית","כרכום","כלנית","כוסברה","לימון","לילך","לוטוס","לפת","ליצ'י","מלון","מנטה","מרווה","משמש","מנגו","מלפפון","נענע","נקטרינה","נרקיס","נופר","סחלב","סקוויה","סלרי","סלק","עגבנייה","ערבה","עירית","עולש","פומלה","פיקוס","פטרוזיליה","פלפל","פטל","צבר","צבעוני","צנונית","צאלון","קקטוס","קישוא","קנה סוכר","קינמון","קיווי","רימון","רקפת","רוזמרין","רותם","שיטה","שקד","שושן","שום","שעועית","תפוח","תפוז","תמר","תות","תאנה","תירס","תפוח אדמה"],
+  object: ["ארון","אוטו","אופניים","אולר","אונייה","אבן","אגרטל","אוזניות","ארנק","בקבוק","בורג","בובה","בריכה","ברז","בלון","גביע","גדר","גשר","גרזן","גיטרה","גלגל","דלת","דלי","דומינו","דגל","דיו","הגה","הליקופטר","הדום","וילון","ויולה","וסט","זכוכית","זרקור","חבית","חוט","חצאית","חולצה","חלון","חרב","טבעת","טרקטור","טוש","טלוויזיה","טלפון","טישו","יהלום","ילקוט","יומן","ידית","כד","כדור","כרית","כוס","כיסא","כפית","כובע","לוח","לפיד","מזוודה","מסך","מיקרוגל","מקרר","מחשב","מפתח","מנורה","מטוס","מזלג","נעליים","נורה","נייר","סיר","ספה","ספר","סרגל","סכין","סירה","עיפרון","עט","עציץ","עגלה","פטיש","פסנתר","פנס","פעמון","פח","צדף","צלחת","צמיג","צעיף","קערה","קופסה","קסדה","קיר","רשת","רדיו","רכבת","רמקול","שולחן","שמיכה","שמלה","שעון","שטיח","תנור","תיק","תמונה","תוף"],
   boy: ["אורי","אבי","אדם","איתי","אלון","אמיר","אריאל","איתן","אופיר","אביב","בועז","ברק","בן","בנימין","ברוך","גיא","גיל","גל","גלעד","גדעון","דוד","דניאל","דור","דורון","דן","הראל","הוד","הלל","ויליאם","ויקטור","זאב","זיו","זוהר","חיים","חן","חגי","טל","טום","יאיר","יובל","יונתן","יוסי","יעקב","יהודה","יצחק","כפיר","כרמל","ליאור","ליאם","לירון","לביא","משה","מאור","מתן","מיכאל","מעיין","נדב","נועם","ניר","נתן","סהר","סער","עומר","עידו","עמית","עדי","ערן","עופר","פלג","צור","קובי","רועי","רון","רן","רז","שגיא","שי","שחר","שלומי","שמעון","תומר","תמיר","תם"],
   girl: ["אביגיל","אגם","אדווה","אופיר","אור","אורלי","איילת","אלה","אלינור","אמילי","אריאל","בר","בת אל","בתיה","גאיה","גיל","גילי","גל","גלי","דנה","דניאל","דפנה","דורית","הדר","הילה","הדס","הודיה","ורד","ורדית","זוהר","זהבה","חן","חגית","חנה","טל","טליה","יעל","יובל","יסמין","ירדן","יהודית","כרמל","כנרת","כלנית","ליאור","ליה","לירון","ליבי","ליאת","מאיה","מיכל","מור","מורן","מעיין","מרים","נועה","נועם","נטע","ניצן","ספיר","סתיו","עדי","עומר","עינת","ענבל","פז","צליל","קרן","רוני","רותם","רחל","שירה","שחר","שני","שיר","תמר","תהילה","תום"],
   job: ["אופה","אסטרונום","אגרונום","אופטיקאי","אמן","אדריכל","אחות","בנקאי","ביולוג","בנאי","במאי","בלש","ברמן","גיטריסט","גנן","גננת","גזבר","גיאוגרף","דבוראי","דוור","דייל","דוגמן","היסטוריון","הנדסאי","וטרינר","זמר","זבן","זגג","חשמלאי","חקלאי","חייט","חוקר","טבח","טייס","טייח","טכנאי","יחצן","יצרן","יועץ מס","יהלומן","ירקן","כלכלן","כדורגלן","כדורסלן","כבאי","כירורג","ליצן","לוליין","להטוטן","לבורנט","מכונאי","מתווך","מדריך","מאלף","מדביר","מורה","מהנדס","מנתח","מלצר","נגר","נהג","נוירולוג","סופר","סנדלר","ספר","סוכן","עורך דין","עובד סוציאלי","עיתונאי","פוליטיקאי","פסנתרן","פסיכולוג","פקיד","צלם","צוללן","קוסם","קומיקאי","קצב","רופא","רואה חשבון","רוקח","רקדן","שופט","שומר","שחקן","שוטר","שף","תסריטאי","תופר"]
 };
 
-// Normalize Hebrew text (strips quotes, whitespace, leading ה', final letters)
+// Web Audio Synthesizer (No external audio files required)
+let soundEnabled = true;
+let audioCtx = null;
+function playTone(freq, type = 'sine', duration = 0.08, vol = 0.12) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+
+function playSound(kind) {
+  if (kind === 'tick') playTone(620, 'triangle', 0.04, 0.08);
+  else if (kind === 'land') { playTone(523, 'sine', 0.1, 0.15); setTimeout(() => playTone(784, 'sine', 0.18, 0.15), 90); }
+  else if (kind === 'stop') { playTone(320, 'sawtooth', 0.14, 0.16); setTimeout(() => playTone(240, 'sawtooth', 0.25, 0.16), 120); }
+  else if (kind === 'dispute') { playTone(440, 'square', 0.08, 0.1); setTimeout(() => playTone(554, 'square', 0.12, 0.1), 80); }
+  else if (kind === 'win') {
+    [523, 659, 784, 1046].forEach((f, idx) => setTimeout(() => playTone(f, 'triangle', 0.22, 0.16), idx * 120));
+  }
+}
+
+document.getElementById('btn-sound').onclick = () => {
+  soundEnabled = !soundEnabled;
+  document.getElementById('btn-sound').innerText = soundEnabled ? '🔊' : '🔇';
+};
+
+// Normalize Hebrew text
 function normalizeHeb(str) {
   if (!str) return '';
   let s = str.trim().replace(/["'״׳\-]/g, '').replace(/\s+/g, ' ');
@@ -211,22 +590,56 @@ let isSolo = false;
 let myId = '';
 let myName = '';
 let roomCode = '';
-let connections = {}; // peerId -> DataConnection
-let state = {
-  players: {}, // id -> { name, score }
-  round: 0,
-  letter: '',
-  usedLetters: [],
-  submissions: {}, // playerId -> { catId: word }
-  roundScores: {}, // playerId -> { catId: { word, pts, overridden } }
-  activeDispute: null // { targetPlayerId, catId, word, proposeValid, proposerName, votes: { playerId: bool } }
-};
+let connections = {};
+let timerInterval = null;
+let rollInterval = null;
+
+function createFreshState() {
+  return {
+    players: {}, // id -> { name, score, baseScore }
+    round: 0,
+    letter: '',
+    usedLetters: [],
+    submissions: {},
+    roundScores: {},
+    activeDispute: null
+  };
+}
+
+let state = createFreshState();
 
 function showScreen(id) {
-  ['screen-lobby','screen-room','screen-game','screen-results'].forEach(s => {
+  ['screen-lobby','screen-room','screen-game','screen-results','screen-gameover'].forEach(s => {
     document.getElementById(s).classList.toggle('hidden', s !== id);
   });
+  const inLobby = id === 'screen-lobby';
+  document.getElementById('btn-back-menu').classList.toggle('hidden', inLobby);
+  document.getElementById('header-spacer').classList.toggle('hidden', !inLobby);
 }
+
+function returnToMainMenu(skipConfirm = false) {
+  const onPodium = !document.getElementById('screen-gameover').classList.contains('hidden');
+  if (!skipConfirm && !isSolo && !onPodium) {
+    if (!confirm('לחזור לתפריט הראשי? החיבור לחדר הנוכחי ייסגר.')) return;
+  }
+  clearInterval(timerInterval);
+  clearInterval(rollInterval);
+  Object.values(connections).forEach(c => { try { c.close(); } catch(e) {} });
+  connections = {};
+  if (peer) {
+    try { peer.destroy(); } catch(e) {}
+    peer = null;
+  }
+  isHost = false;
+  isSolo = false;
+  roomCode = '';
+  state = createFreshState();
+  document.getElementById('lobby-status').innerText = '';
+  showScreen('screen-lobby');
+}
+
+document.getElementById('btn-back-menu').onclick = () => returnToMainMenu(false);
+document.getElementById('btn-podium-menu').onclick = () => returnToMainMenu(true);
 
 function generateRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -240,7 +653,8 @@ document.getElementById('btn-solo').onclick = () => {
   myName = document.getElementById('player-name').value.trim() || 'אורי';
   isHost = true; isSolo = true; myId = 'host';
   roomCode = 'SOLO';
-  state.players = { host: { name: myName, score: 0 } };
+  state = createFreshState();
+  state.players = { host: { name: myName, score: 0, baseScore: 0 } };
   enterRoomUI();
 };
 
@@ -248,12 +662,13 @@ document.getElementById('btn-create').onclick = () => {
   myName = document.getElementById('player-name').value.trim() || 'מארח';
   isHost = true; isSolo = false;
   roomCode = generateRoomCode();
+  state = createFreshState();
   document.getElementById('lobby-status').innerText = 'פותח חדר P2P...';
 
   peer = new Peer('ERETZIR-' + roomCode);
   peer.on('open', id => {
     myId = id;
-    state.players[myId] = { name: myName, score: 0 };
+    state.players[myId] = { name: myName, score: 0, baseScore: 0 };
     enterRoomUI();
   });
   peer.on('connection', conn => {
@@ -275,7 +690,7 @@ document.getElementById('btn-join').onclick = () => {
     document.getElementById('lobby-status').innerText = 'הכנס קוד חדר בן 4 אותיות';
     return;
   }
-  isHost = false; roomCode = code;
+  isHost = false; isSolo = false; roomCode = code;
   document.getElementById('lobby-status').innerText = 'מתחבר לחדר ' + code + '...';
 
   peer = new Peer();
@@ -287,18 +702,29 @@ document.getElementById('btn-join').onclick = () => {
       conn.send({ type: 'JOIN', name: myName });
     });
     conn.on('data', data => handleGuestMessage(data));
-    conn.on('close', () => alert('החיבור למארח נותק'));
+    conn.on('close', () => {
+      if (!document.getElementById('screen-lobby').classList.contains('hidden')) return;
+      alert('החיבור למארח נותק');
+      returnToMainMenu(true);
+    });
   });
   peer.on('error', err => {
     document.getElementById('lobby-status').innerText = 'לא נמצא חדר כזה (' + err.type + ')';
   });
 };
 
+document.getElementById('btn-copy-code').onclick = () => {
+  if (navigator.clipboard) navigator.clipboard.writeText(roomCode);
+  const btn = document.getElementById('btn-copy-code');
+  btn.innerText = '✅ הועתק!';
+  setTimeout(() => { btn.innerText = '📋 העתק קוד'; }, 1500);
+};
+
 function setupHostConnection(conn) {
   conn.on('data', data => {
     if (data.type === 'JOIN') {
       connections[conn.peer] = conn;
-      state.players[conn.peer] = { name: data.name, score: 0 };
+      state.players[conn.peer] = { name: data.name, score: 0, baseScore: 0 };
       broadcastState();
       renderRoomPlayers();
     } else if (data.type === 'SUBMIT') {
@@ -332,10 +758,10 @@ function broadcastState() {
 function handleGuestMessage(msg) {
   if (msg.type === 'FULL') {
     alert('החדר מלא (מקסימום 4 שחקנים)');
-    location.reload();
+    returnToMainMenu(true);
   } else if (msg.type === 'STATE_SYNC') {
     state = msg.state;
-    if (document.getElementById('screen-lobby').classList.contains('hidden') === false) {
+    if (!document.getElementById('screen-lobby').classList.contains('hidden')) {
       enterRoomUI();
     }
     renderRoomPlayers();
@@ -350,6 +776,9 @@ function handleGuestMessage(msg) {
   } else if (msg.type === 'SHOW_RESULTS') {
     state = msg.state;
     renderResultsUI();
+  } else if (msg.type === 'SHOW_PODIUM') {
+    state = msg.state;
+    renderPodiumUI();
   }
 }
 
@@ -364,16 +793,29 @@ function enterRoomUI() {
 function renderRoomPlayers() {
   const el = document.getElementById('players-list');
   el.innerHTML = Object.entries(state.players).map(([id, p]) =>
-    `<span class="player-pill">👤 ${p.name} ${id === myId ? '(אני)' : ''}</span>`
+    `<span class="player-pill">👤 ${p.name}${id === myId ? '(אני)' : ''}</span>`
   ).join('');
 }
 
-// Round Lifecycle
-let timerInterval = null;
-document.getElementById('btn-start-round').onclick = startNewRound;
-document.getElementById('btn-next-round').onclick = startNewRound;
+// 5-Round Lifecycle
+document.getElementById('btn-start-round').onclick = () => startNewRound(true);
 
-function startNewRound() {
+document.getElementById('btn-rematch').onclick = () => {
+  Object.values(state.players).forEach(p => { p.score = 0; p.baseScore = 0; });
+  state.round = 0;
+  state.usedLetters = [];
+  startNewRound(true);
+};
+
+function startNewRound(isFirstRound = false) {
+  if (isFirstRound) {
+    Object.values(state.players).forEach(p => { p.score = 0; p.baseScore = 0; });
+    state.round = 0;
+    state.usedLetters = [];
+  } else {
+    Object.values(state.players).forEach(p => { p.baseScore = p.score; });
+  }
+
   const avail = LETTERS.filter(l => !state.usedLetters.includes(l));
   const pool = avail.length ? avail : LETTERS;
   const letter = pool[Math.floor(Math.random() * pool.length)];
@@ -391,20 +833,37 @@ function startNewRound() {
 
 function startRoundUI() {
   showScreen('screen-game');
-  document.getElementById('round-label').innerText = `סיבוב ${state.round}`;
-  document.getElementById('current-letter').innerText = state.letter;
+  document.getElementById('round-label').innerText = `סיבוב ${state.round} מתוך ${MAX_ROUNDS}`;
   document.getElementById('btn-stop').disabled = false;
 
   const form = document.getElementById('categories-form');
   form.innerHTML = CATEGORIES.map(c => `
     <div class="cat-box">
-      <label>${c.label} (באות ${state.letter})</label>
-      <input type="text" id="inp-${c.id}" placeholder="${c.label}..." autocomplete="off" />
+      <label>${c.label}</label>
+      <input type="text" id="inp-${c.id}" placeholder="הקלד ${c.label}..." autocomplete="off" />
     </div>
   `).join('');
 
+  // Running Aleph-Bet reveal animation
+  const stamp = document.getElementById('current-letter');
+  stamp.classList.add('rolling');
+  clearInterval(rollInterval);
+  let ticks = 0;
+  rollInterval = setInterval(() => {
+    stamp.innerText = LETTERS[ticks % LETTERS.length];
+    playSound('tick');
+    ticks++;
+    if (ticks >= 12) {
+      clearInterval(rollInterval);
+      stamp.classList.remove('rolling');
+      stamp.innerText = state.letter;
+      playSound('land');
+    }
+  }, 85);
+
   let sec = 0;
   clearInterval(timerInterval);
+  document.getElementById('timer-label').innerText = '00:00';
   timerInterval = setInterval(() => {
     sec++;
     const m = String(Math.floor(sec/60)).padStart(2,'0');
@@ -414,6 +873,7 @@ function startRoundUI() {
 }
 
 document.getElementById('btn-stop').onclick = () => {
+  playSound('stop');
   if (isHost) {
     if (!isSolo) broadcast({ type: 'FORCE_SUBMIT' });
     submitMyAnswers();
@@ -425,7 +885,11 @@ document.getElementById('btn-stop').onclick = () => {
 
 function submitMyAnswers() {
   clearInterval(timerInterval);
+  clearInterval(rollInterval);
+  document.getElementById('current-letter').classList.remove('rolling');
+  document.getElementById('current-letter').innerText = state.letter;
   document.getElementById('btn-stop').disabled = true;
+
   const answers = {};
   CATEGORIES.forEach(c => {
     const inp = document.getElementById('inp-' + c.id);
@@ -489,19 +953,15 @@ function computeRoundScores(keepOverrides) {
     });
   });
 
-  // Recalculate cumulative totals
   playerIds.forEach(pid => {
-    // Store base score before current round if not stored
-    if (state.players[pid].baseScore === undefined) {
-      state.players[pid].baseScore = state.players[pid].score;
-    }
     const roundSum = CATEGORIES.reduce((acc, c) => acc + state.roundScores[pid][c.id].pts, 0);
-    state.players[pid].score = state.players[pid].baseScore + roundSum;
+    state.players[pid].score = (state.players[pid].baseScore || 0) + roundSum;
   });
 }
 
 // Dispute System
 function triggerDispute(targetPlayerId, catId, proposeValid) {
+  playSound('dispute');
   if (isHost) {
     openDispute(targetPlayerId, catId, proposeValid, myName);
   } else {
@@ -563,63 +1023,7 @@ function applyDisputeOutcome(finalValid) {
 
 function renderResultsUI() {
   showScreen('screen-results');
-  // Lock baseScore for next round when moving forward
-  document.getElementById('btn-next-round').onclick = () => {
-    Object.values(state.players).forEach(p => { p.baseScore = p.score; });
-    startNewRound();
-  };
+  const isFinalRound = state.round >= MAX_ROUNDS;
 
-  document.getElementById('results-title').innerText = `תוצאות סיבוב ${state.round} (אות ${state.letter})`;
-  document.getElementById('host-next-controls').classList.toggle('hidden', !isHost);
-  document.getElementById('guest-next-msg').classList.toggle('hidden', isHost);
-
-  // Active dispute banner
-  const dBox = document.getElementById('active-dispute-box');
-  if (state.activeDispute) {
-    dBox.classList.remove('hidden');
-    const d = state.activeDispute;
-    const targetName = state.players[d.targetPlayerId]?.name || '';
-    const catLabel = CATEGORIES.find(c => c.id === d.catId)?.label || '';
-    const actionTxt = d.proposeValid ? 'לאשר' : 'לפסול';
-    document.getElementById('dispute-text').innerText =
-      `⚖️ ערעור מאת ${d.proposerName}: ${actionTxt} את "${d.word}" (${catLabel}) של ${targetName}?`;
-    const alreadyVoted = d.votes[myId] !== undefined;
-    document.getElementById('dispute-vote-btns').classList.toggle('hidden', alreadyVoted);
-    document.getElementById('dispute-status').innerText =
-      `הצביעו: ${Object.keys(d.votes).length} מתוך ${Object.keys(state.players).length}`;
-  } else {
-    dBox.classList.add('hidden');
-  }
-
-  // Results Table
-  const playerIds = Object.keys(state.players);
-  let html = `<tr><th>קטגוריה</th>${playerIds.map(pid => `<th>${state.players[pid].name}</th>`).join('')}</tr>`;
-
-  CATEGORIES.forEach(cat => {
-    html += `<tr><td><strong>${cat.label}</strong></td>`;
-    playerIds.forEach(pid => {
-      const cell = state.roundScores[pid][cat.id];
-      const hasWord = cell.word && cell.word !== '—';
-      let disputeBtn = '';
-      if (hasWord && !state.activeDispute) {
-        if (!cell.valid) {
-          disputeBtn = `<br><button class="secondary small" style="margin-top:4px;font-size:11px;" onclick="triggerDispute('${pid}','${cat.id}',true)">⚖️ ערער (אשר)</button>`;
-        } else {
-          disputeBtn = `<br><button class="secondary small" style="margin-top:4px;font-size:11px;" onclick="triggerDispute('${pid}','${cat.id}',false)">🚫 ערער (פסול)</button>`;
-        }
-      }
-      html += `<td>${cell.word} <span class="pts-${cell.pts}">(${cell.pts})</span>${disputeBtn}</td>`;
-    });
-    html += `</tr>`;
-  });
-  document.getElementById('results-table').innerHTML = html;
-
-  // Scoreboard
-  const sorted = Object.values(state.players).sort((a,b) => b.score - a.score);
-  document.getElementById('scoreboard').innerHTML = sorted.map((p, i) =>
-    `<span class="player-pill">${i === 0 ? '🏆' : '👤'} ${p.name}: <strong>${p.score} נק'</strong></span>`
-  ).join('');
-}
-</script>
-</body>
-</html>
+  document.getElementById('results-title').innerText =
+    `ת
