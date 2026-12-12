@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ארץ עיר - P2P</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; min-height: 100vh; padding: 14px;
+    }
+    .container { max-width: 680px; width: 100%; margin: 0 auto; flex: 1; }
+    h1, h2, h3 { margin: 0 0 12px; text-align: center; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 18px;
+      margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    input[type="text"] {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--card-light);
+      background: #0f172a; color: var(--text); font-size: 16px; margin-bottom: 10px;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    button {
+      width: 100%; padding: 13px; border-radius: 10px; border: none;
+      background: var(--accent); color: #0f172a; font-weight: 700; font-size: 16px;
+      cursor: pointer; transition: 0.15s; margin-bottom: 8px;
+    }
+    button:hover { background: var(--accent-hover); color: #fff; }
+    button.secondary { background: var(--card-light); color: var(--text); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.success { background: var(--success); color: #052e16; }
+    button.small { padding: 6px 10px; font-size: 13px; width: auto; margin: 0; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .letter-badge {
+      font-size: 56px; font-weight: 900; width: 92px; height: 92px;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      color: #0f172a; border-radius: 22px; display: flex; align-items: center;
+      justify-content: center; margin: 0 auto 14px; box-shadow: 0 6px 20px rgba(56,189,248,0.35);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 500px) { .grid { grid-template-columns: 1fr; } }
+    .cat-box label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .player-pill {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--card-light);
+      padding: 6px 12px; border-radius: 99px; font-size: 14px; margin: 4px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--card-light); padding: 8px 6px; text-align: right; }
+    th { color: var(--accent); font-size: 13px; }
+    .pts-15 { color: #a855f7; font-weight: 800; }
+    .pts-10 { color: var(--success); font-weight: 700; }
+    .pts-5 { color: var(--warning); font-weight: 700; }
+    .pts-0 { color: var(--danger); font-weight: 700; }
+    .hidden { display: none !important; }
+    .code-box {
+      font-size: 28px; letter-spacing: 6px; font-weight: 900; text-align: center;
+      background: #0f172a; padding: 12px; border-radius: 12px; border: 2px dashed var(--accent);
+      margin: 10px 0; user-select: all;
+    }
+    .dispute-banner {
+      background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🌍 ארץ עיר - P2P</h1>
+
+  <!-- LOBBY SCREEN -->
+  <div id="screen-lobby" class="card">
+    <label>השם שלך במשחק:</label>
+    <input type="text" id="player-name" placeholder="לדוגמה: אורי" maxlength="16" />
+
+    <div class="row">
+      <button id="btn-create">צור חדר (מארח)</button>
+      <button id="btn-solo" class="secondary">מצב בדיקה (שחקן 1)</button>
+    </div>
+
+    <hr style="border-color: var(--card-light); margin: 16px 0;" />
+    <label>הצטרפות לחדר קיים (קוד בן 4 אותיות):</label>
+    <div class="row">
+      <input type="text" id="join-code" placeholder="ABCD" maxlength="4" style="text-transform:uppercase; margin:0; text-align:center; font-weight:bold; letter-spacing:3px;" />
+      <button id="btn-join" style="margin:0; width: 45%;">הצטרף</button>
+    </div>
+    <p id="lobby-status" style="color: var(--warning); text-align:center; font-size:14px; margin-top:10px;"></p>
+  </div>
+
+  <!-- WAITING ROOM -->
+  <div id="screen-room" class="card hidden">
+    <h2>חדר המתנה (עד 4 שחקנים)</h2>
+    <div class="code-box" id="display-room-code">----</div>
+    <p style="text-align:center; color:var(--muted); font-size:13px;">שלח את הקוד לחברים שלך כדי שיתחברו</p>
+    <div id="players-list" style="text-align:center; margin: 14px 0;"></div>
+    <div id="host-controls" class="hidden">
+      <button id="btn-start-round" class="success">התחל סיבוב חדש 🎲</button>
+    </div>
+    <p id="guest-wait-msg" class="hidden" style="text-align:center; color:var(--muted);">ממתין למארח שיתחיל את הסיבוב...</p>
+  </div>
+
+  <!-- GAMEPLAY SCREEN -->
+  <div id="screen-game" class="card hidden">
+    <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+      <span id="round-label" style="color:var(--muted); font-weight:bold;">סיבוב 1</span>
+      <span id="timer-label" style="color:var(--accent); font-weight:bold;">00:00</span>
+    </div>
+    <div class="letter-badge" id="current-letter">א</div>
+
+    <div class="grid" id="categories-form"></div>
+
+    <button id="btn-stop" class="danger" style="margin-top: 14px; font-size: 18px;">🛑 סטופ! סיימתי</button>
+  </div>
+
+  <!-- RESULTS & DISPUTES SCREEN -->
+  <div id="screen-results" class="card hidden">
+    <h2 id="results-title">תוצאות סיבוב</h2>
+
+    <!-- Active Dispute Vote Box -->
+    <div id="active-dispute-box" class="dispute-banner hidden">
+      <div id="dispute-text" style="font-weight:bold; margin-bottom:8px;"></div>
+      <div class="row" id="dispute-vote-btns">
+        <button class="success small" onclick="castDisputeVote(true)">👍 מאשר תשובה</button>
+        <button class="danger small" onclick="castDisputeVote(false)">👎 פוסל תשובה</button>
+      </div>
+      <div id="dispute-status" style="font-size:13px; color:var(--muted); margin-top:6px;"></div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table id="results-table"></table>
+    </div>
+
+    <h3 style="margin-top:18px;">טבלת ניקוד מצטברת</h3>
+    <div id="scoreboard" style="text-align:center; margin-bottom:14px;"></div>
+
+    <div id="host-next-controls" class="hidden">
+      <button id="btn-next-round" class="success">סיבוב הבא ➡️</button>
+    </div>
+    <p id="guest-next-msg" class="hidden" style="text-align:center; color:var(--muted);">ממתין למארח לסיבוב הבא...</p>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  { id: 'country', label: 'ארץ' },
+  { id: 'city', label: 'עיר' },
+  { id: 'animal', label: 'חי' },
+  { id: 'plant', label: 'צומח' },
+  { id: 'object', label: 'דומם' },
+  { id: 'boy', label: 'ילד' },
+  { id: 'girl', label: 'ילדה' },
+  { id: 'job', label: 'מקצוע' }
+];
+
+const LETTERS = ['א','ב','ג','ד','ה','ו','ז','ח','ט','י','כ','ל','מ','נ','ס','ע','פ','צ','ק','ר','ש','ת'];
+
+// Core built-in dictionary (expandable via JSON import)
+const DICT = {
+  country: ["אוסטרליה","אוסטריה","אוקראינה","אורוגוואי","אזרבייג'ן","איטליה","איי בהאמה","איי מרשל","אינדונזיה","איסלנד","איראן","אירלנד","אל סלוודור","אלבניה","אלג'יריה","אנדורה","אנגולה","אנטיגואה וברבודה","אסטוניה","אפגניסטן","אקוודור","ארגנטינה","אריתריאה","ארמניה","ארצות הברית","אתיופיה","בהוטן","בולגריה","בוליביה","בוסניה והרצגובינה","בוטסואנה","בורונדי","בורקינה פאסו","בחריין","בלגיה","בליז","בלארוס","בנגלדש","בנין","ברבדוס","ברוניי","ברזיל","בריטניה","ג'יבוטי","ג'מייקה","גאורגיה","גאנה","גבון","גואטמלה","גיאנה","גינאה","גינאה ביסאו","גינאה המשוונית","גמביה","גרמניה","גרנדה","דומיניקה","דנמרק","דרום אפריקה","דרום סודאן","האיטי","הודו","הולנד","הונגריה","הונדורס","הפיליפינים","הרפובליקה הדומיניקנית","הרפובליקה המרכז אפריקאית","וותיקן","וייטנאם","ונואטו","ונצואלה","זימבבואה","זמביה","חוף השנהב","טג'יקיסטן","טובאלו","טוגו","טונגה","טורקיה","טורקמניסטן","טנזניה","טרינידד וטובגו","יוון","יפן","ירדן","ישראל","כווית","כף ורדה","לאוס","לבנון","לוב","לוקסמבורג","לטביה","ליבריה","ליטא","ליכטנשטיין","לסוטו","מאוריטניה","מאוריציוס","מאלי","מדגסקר","מוזמביק","מולדובה","מונגוליה","מונטנגרו","מונקו","מזרח טימור","מיאנמר","מיקרונזיה","מלאווי","מלדיביים","מלזיה","מלטה","מצרים","מקדוניה הצפונית","מקסיקו","מרוקו","נאורו","נורווגיה","ניגריה","ניו זילנד","ניז'ר","ניקרגואה","נמיביה","נפאל","סאו טומה ופרינסיפה","סודאן","סווזילנד","סומליה","סוריה","סורינאם","סיירה לאון","סין","סינגפור","סיישל","סלובניה","סלובקיה","סמואה","סן מרינו","סנגל","סנט וינסנט והגרנדינים","סנט לוסיה","סנט קיטס ונוויס","ספרד","סרביה","סרי לנקה","עומאן","עיראק","ערב הסעודית","פולין","פולינזיה","פורטוגל","פיג'י","פינלנד","פלאו","פנמה","פפואה גינאה החדשה","פקיסטן","פרגוואי","פרו","צ'אד","צ'ילה","צ'כיה","צרפת","קובה","קולומביה","קומורו","קונגו","קוסטה ריקה","קוריאה הדרומית","קוריאה הצפונית","קזחסטן","קטאר","קירגיזסטן","קיריבטי","קמבודיה","קמרון","קנדה","קניה","קפריסין","קרואטיה","רואנדה","רומניה","רוסיה","שוודיה","שווייץ","תאילנד","תוניסיה","תימן"],
+  city: ["אופקים","אור יהודה","אור עקיבא","אילת","אלעד","אריאל","אשדוד","אשקלון","באר שבע","בית שאן","בית שמש","בני ברק","בת ים","גבעת שמואל","גבעתיים","דימונה","הוד השרון","הרצליה","חדרה","חולון","חיפה","טבריה","טייבה","טירה","טירת כרמל","יבנה","יהוד","יקנעם","ירושלים","כפר יונה","כפר סבא","כרמיאל","לוד","מגדל העמק","מודיעין","מעלה אדומים","מעלות תרשיחא","נהריה","נוף הגליל","נס ציונה","נצרת","נשר","נתיבות","נתניה","סח'נין","עכו","עפולה","ערד","פתח תקווה","צפת","קלנסווה","קריית אונו","קריית אתא","קריית ביאליק","קריית גת","קריית ים","קריית מוצקין","קריית מלאכי","קריית שמונה","ראש העין","ראשון לציון","רהט","רחובות","רמלה","רמת גן","רמת השרון","רעננה","שדרות","שפרעם","תל אביב","לונדון","פריז","ניו יורק","מדריד","ברצלונה","רומא","ברלין","אמסטרדם","טוקיו","בייג'ינג","מוסקבה","קייב","קהיר","עמאן","ביירות","דמשק","בגדד","איסטנבול","אתונה","וינה","פראג","בודפשט","ורשה","ליסבון","בריסל","ציריך","ז'נבה","שטוקהולם","אוסלו","קופנהגן","הלסינקי","דבלין","טורונטו","מונטריאול","לוס אנג'לס","שיקגו","מיאמי","בוסטון","בואנוס איירס","ריו דה ז'ניירו","סאו פאולו","לימה","בוגוטה","סנטיאגו","סידני","מלבורן","בנגקוק","סינגפור","סיאול","מומבאי","ניו דלהי"],
+  animal: ["אריה","אוגר","אייל","אנטילופה","אלפקה","אנפה","ארנב","ארנבת","אפרוח","אלבטרוס","ברווז","ברבור","ברדלס","בונה","בבון","בז","ג'ירפה","גמל","גירית","גדי","גמל שלמה","גורילה","גחלילית","דב","דולפין","דרבן","דרור","דג","דבורה","דינוזאור","היפופוטם","האסקי","הרינג","וולאבי","וומבט","ורדינון","זברה","זאב","זיקית","זבוב","זרזיר","זמיר","חתול","חמור","חזיר","חילזון","חיפושית","חפרפרת","חסידה","חמוס","חולדה","חרגול","טיגריס","טווס","טונה","טרמיט","טלה","טפיר","ינשוף","יעל","יתוש","יונה","יחמור","יען","יגואר","כלב","כבשה","כריש","כלב ים","כנימה","כרוכיה","לווייתן","למה","לוטרה","לטאה","לביאה","למור","לאופרד","מדוזה","ממותה","מרבה רגליים","מקק","מוחן","נמר","נחש","נמלה","נשר","נמיה","סוס","סנאי","סרטן","סלמנדרה","סנונית","סוסון ים","עכבר","עכביש","עורב","עיט","עז","עגל","עקרב","עטלף","פרה","פיל","פינגווין","פרפר","פומה","פנתר","פלמינגו","פשפש","צב","צבוע","ציפור","צבי","צרעה","צפע","צפרדע","קוף","קרנף","קנגורו","קיפוד","קרפיון","קואלה","קרוקודיל","קוקייה","ראם","רוטוויילר","רב רגל","שועל","שפן","שרקן","שחף","שממית","שלדג","תרנגול","תרנגולת","תן","תנין","תוכי","תמנון","תולעת"],
+  plant: ["אבטיח","אגס","אננס","אקליפטוס","אורן","אלון","אלה","אשוח","אפונה","אפרסק","ברוש","בוטן","בננה","במיה","בזיליקום","בצל","ברוקולי","גזר","גפן","גרניום","גומא","דקל","דלעת","דובדבן","דוחן","הדס","היביסקוס","הרדוף","ורד","ויתניה","זית","זעתר","חמניה","חיטה","חסה","חציל","חבוש","חרצית","חרוב","טבק","טופח","יסמין","יבלית","כרוב","כרובית","כרכום","כלנית","כוסברה","לימון","לילך","לוטוס","לפת","מלון","מנטה","מרווה","משמש","מנגו","מלפפון","נענע","נקטרינה","נרקיס","נופר","סחלב","סקוויה","סלרי","סלק","עגבנייה","ערבה","עירית","עולש","פומלה","פיקוס","פטרוזיליה","פלפל","פטל","צבר","צבעוני","צנונית","צאלון","קקטוס","קישוא","קנה סוכר","קינמון","רימון","רקפת","רוזמרין","רותם","שיטה","שקד","שושן","שום","שעועית","תפוח","תפוז","תמר","תות","תאנה","תירס","תפוח אדמה"],
+  object: ["ארון","אוטו","אופניים","אולר","אונייה","אבן","אגרטל","אוזניות","בקבוק","בורג","בובה","בריכה","ברז","בלון","גביע","גדר","גשר","גרזן","גיטרה","גלגל","דלת","דלי","דומינו","דגל","דיו","הגה","הליקופטר","הדום","וילון","ויולה","וסט","זכוכית","זרקור","חבית","חוט","חצאית","חולצה","חלון","חרב","טבעת","טרקטור","טוש","טלוויזיה","טלפון","טישו","יהלום","ילקוט","יומן","ידית","כד","כדור","כרית","כוס","כיסא","כפית","כובע","לוח","לפיד","מזוודה","מסך","מיקרוגל","מקרר","מחשב","מפתח","מנורה","מטוס","מזלג","נעליים","נורה","נייר","סיר","ספה","ספר","סרגל","סכין","סירה","עיפרון","עט","עציץ","עגלה","פטיש","פסנתר","פנס","פעמון","פח","צדף","צלחת","צמיג","צעיף","קערה","קופסה","קסדה","קיר","רשת","רדיו","רכבת","רמקול","שולחן","שמיכה","שמלה","שעון","שטיח","תנור","תיק","תמונה","תוף"],
+  boy: ["אורי","אבי","אדם","איתי","אלון","אמיר","אריאל","איתן","אופיר","אביב","בועז","ברק","בן","בנימין","ברוך","גיא","גיל","גל","גלעד","גדעון","דוד","דניאל","דור","דורון","דן","הראל","הוד","הלל","ויליאם","ויקטור","זאב","זיו","זוהר","חיים","חן","חגי","טל","טום","יאיר","יובל","יונתן","יוסי","יעקב","יהודה","יצחק","כפיר","כרמל","ליאור","ליאם","לירון","לביא","משה","מאור","מתן","מיכאל","מעיין","נדב","נועם","ניר","נתן","סהר","סער","עומר","עידו","עמית","עדי","ערן","עופר","פלג","צור","קובי","רועי","רון","רן","רז","שגיא","שי","שחר","שלומי","שמעון","תומר","תמיר","תם"],
+  girl: ["אביגיל","אגם","אדווה","אופיר","אור","אורלי","איילת","אלה","אלינור","אמילי","אריאל","בר","בת אל","בתיה","גאיה","גיל","גילי","גל","גלי","דנה","דניאל","דפנה","דורית","הדר","הילה","הדס","הודיה","ורד","ורדית","זוהר","זהבה","חן","חגית","חנה","טל","טליה","יעל","יובל","יסמין","ירדן","יהודית","כרמל","כנרת","כלנית","ליאור","ליה","לירון","ליבי","ליאת","מאיה","מיכל","מור","מורן","מעיין","מרים","נועה","נועם","נטע","ניצן","ספיר","סתיו","עדי","עומר","עינת","ענבל","פז","צליל","קרן","רוני","רותם","רחל","שירה","שחר","שני","שיר","תמר","תהילה","תום"],
+  job: ["אופה","אסטרונום","אגרונום","אופטיקאי","אמן","אדריכל","אחות","בנקאי","ביולוג","בנאי","במאי","בלש","ברמן","גיטריסט","גנן","גננת","גזבר","גיאוגרף","דבוראי","דוור","דייל","דוגמן","היסטוריון","הנדסאי","וטרינר","זמר","זבן","זגג","חשמלאי","חקלאי","חייט","חוקר","טבח","טייס","טייח","טכנאי","יחצן","יצרן","יועץ מס","יהלומן","ירקן","כלכלן","כדורגלן","כדורסלן","כבאי","כירורג","ליצן","לוליין","להטוטן","לבורנט","מכונאי","מתווך","מדריך","מאלף","מדביר","מורה","מהנדס","מנתח","מלצר","נגר","נהג","נוירולוג","סופר","סנדלר","ספר","סוכן","עורך דין","עובד סוציאלי","עיתונאי","פוליטיקאי","פסנתרן","פסיכולוג","פקיד","צלם","צוללן","קוסם","קומיקאי","קצב","רופא","רואה חשבון","רוקח","רקדן","שופט","שומר","שחקן","שוטר","שף","תסריטאי","תופר"]
+};
+
+// Normalize Hebrew text (strips quotes, whitespace, leading ה', final letters)
+function normalizeHeb(str) {
+  if (!str) return '';
+  let s = str.trim().replace(/["'״׳\-]/g, '').replace(/\s+/g, ' ');
+  if (s.length > 2 && s.startsWith('ה')) s = s.slice(1);
+  return s.replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');
+}
+
+function startsWithLetter(word, letter) {
+  if (!word) return false;
+  const clean = word.trim().replace(/["'״׳]/g, '');
+  const normLetter = normalizeHeb(letter);
+  if (clean.startsWith(letter)) return true;
+  if (clean.length > 2 && clean.startsWith('ה') && clean[1] === letter) return true;
+  return normalizeHeb(clean).startsWith(normLetter);
+}
+
+function isValidWord(catId, word, letter) {
+  if (!word || !startsWithLetter(word, letter)) return false;
+  const norm = normalizeHeb(word);
+  const list = DICT[catId] || [];
+  return list.some(item => normalizeHeb(item) === norm);
+}
+
+// App State
+let peer = null;
+let isHost = false;
+let isSolo = false;
+let myId = '';
+let myName = '';
+let roomCode = '';
+let connections = {}; // peerId -> DataConnection
+let state = {
+  players: {}, // id -> { name, score }
+  round: 0,
+  letter: '',
+  usedLetters: [],
+  submissions: {}, // playerId -> { catId: word }
+  roundScores: {}, // playerId -> { catId: { word, pts, overridden } }
+  activeDispute: null // { targetPlayerId, catId, word, proposeValid, proposerName, votes: { playerId: bool } }
+};
+
+function showScreen(id) {
+  ['screen-lobby','screen-room','screen-game','screen-results'].forEach(s => {
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+}
+
+function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let res = '';
+  for (let i = 0; i < 4; i++) res += chars[Math.floor(Math.random() * chars.length)];
+  return res;
+}
+
+// Lobby Handlers
+document.getElementById('btn-solo').onclick = () => {
+  myName = document.getElementById('player-name').value.trim() || 'אורי';
+  isHost = true; isSolo = true; myId = 'host';
+  roomCode = 'SOLO';
+  state.players = { host: { name: myName, score: 0 } };
+  enterRoomUI();
+};
+
+document.getElementById('btn-create').onclick = () => {
+  myName = document.getElementById('player-name').value.trim() || 'מארח';
+  isHost = true; isSolo = false;
+  roomCode = generateRoomCode();
+  document.getElementById('lobby-status').innerText = 'פותח חדר P2P...';
+
+  peer = new Peer('ERETZIR-' + roomCode);
+  peer.on('open', id => {
+    myId = id;
+    state.players[myId] = { name: myName, score: 0 };
+    enterRoomUI();
+  });
+  peer.on('connection', conn => {
+    if (Object.keys(state.players).length >= 4) {
+      conn.on('open', () => conn.send({ type: 'FULL' }));
+      return;
+    }
+    setupHostConnection(conn);
+  });
+  peer.on('error', err => {
+    document.getElementById('lobby-status').innerText = 'שגיאת חיבור: ' + err.type;
+  });
+};
+
+document.getElementById('btn-join').onclick = () => {
+  myName = document.getElementById('player-name').value.trim() || 'שחקן';
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if (code.length !== 4) {
+    document.getElementById('lobby-status').innerText = 'הכנס קוד חדר בן 4 אותיות';
+    return;
+  }
+  isHost = false; roomCode = code;
+  document.getElementById('lobby-status').innerText = 'מתחבר לחדר ' + code + '...';
+
+  peer = new Peer();
+  peer.on('open', id => {
+    myId = id;
+    const conn = peer.connect('ERETZIR-' + code);
+    connections['host'] = conn;
+    conn.on('open', () => {
+      conn.send({ type: 'JOIN', name: myName });
+    });
+    conn.on('data', data => handleGuestMessage(data));
+    conn.on('close', () => alert('החיבור למארח נותק'));
+  });
+  peer.on('error', err => {
+    document.getElementById('lobby-status').innerText = 'לא נמצא חדר כזה (' + err.type + ')';
+  });
+};
+
+function setupHostConnection(conn) {
+  conn.on('data', data => {
+    if (data.type === 'JOIN') {
+      connections[conn.peer] = conn;
+      state.players[conn.peer] = { name: data.name, score: 0 };
+      broadcastState();
+      renderRoomPlayers();
+    } else if (data.type === 'SUBMIT') {
+      state.submissions[conn.peer] = data.answers;
+      checkAllSubmitted();
+    } else if (data.type === 'STOP_PRESSED') {
+      broadcast({ type: 'FORCE_SUBMIT' });
+      submitMyAnswers();
+    } else if (data.type === 'OPEN_DISPUTE') {
+      openDispute(data.targetPlayerId, data.catId, data.proposeValid, state.players[conn.peer].name);
+    } else if (data.type === 'VOTE_DISPUTE') {
+      recordDisputeVote(conn.peer, data.approve);
+    }
+  });
+  conn.on('close', () => {
+    delete connections[conn.peer];
+    delete state.players[conn.peer];
+    broadcastState();
+    renderRoomPlayers();
+  });
+}
+
+function broadcast(msg) {
+  Object.values(connections).forEach(c => { if (c.open) c.send(msg); });
+}
+
+function broadcastState() {
+  broadcast({ type: 'STATE_SYNC', state });
+}
+
+function handleGuestMessage(msg) {
+  if (msg.type === 'FULL') {
+    alert('החדר מלא (מקסימום 4 שחקנים)');
+    location.reload();
+  } else if (msg.type === 'STATE_SYNC') {
+    state = msg.state;
+    if (document.getElementById('screen-lobby').classList.contains('hidden') === false) {
+      enterRoomUI();
+    }
+    renderRoomPlayers();
+    if (!document.getElementById('screen-results').classList.contains('hidden')) {
+      renderResultsUI();
+    }
+  } else if (msg.type === 'START_ROUND') {
+    state = msg.state;
+    startRoundUI();
+  } else if (msg.type === 'FORCE_SUBMIT') {
+    submitMyAnswers();
+  } else if (msg.type === 'SHOW_RESULTS') {
+    state = msg.state;
+    renderResultsUI();
+  }
+}
+
+function enterRoomUI() {
+  showScreen('screen-room');
+  document.getElementById('display-room-code').innerText = roomCode;
+  document.getElementById('host-controls').classList.toggle('hidden', !isHost);
+  document.getElementById('guest-wait-msg').classList.toggle('hidden', isHost);
+  renderRoomPlayers();
+}
+
+function renderRoomPlayers() {
+  const el = document.getElementById('players-list');
+  el.innerHTML = Object.entries(state.players).map(([id, p]) =>
+    `<span class="player-pill">👤 ${p.name} ${id === myId ? '(אני)' : ''}</span>`
+  ).join('');
+}
+
+// Round Lifecycle
+let timerInterval = null;
+document.getElementById('btn-start-round').onclick = startNewRound;
+document.getElementById('btn-next-round').onclick = startNewRound;
+
+function startNewRound() {
+  const avail = LETTERS.filter(l => !state.usedLetters.includes(l));
+  const pool = avail.length ? avail : LETTERS;
+  const letter = pool[Math.floor(Math.random() * pool.length)];
+
+  state.round += 1;
+  state.letter = letter;
+  state.usedLetters.push(letter);
+  state.submissions = {};
+  state.roundScores = {};
+  state.activeDispute = null;
+
+  if (!isSolo) broadcast({ type: 'START_ROUND', state });
+  startRoundUI();
+}
+
+function startRoundUI() {
+  showScreen('screen-game');
+  document.getElementById('round-label').innerText = `סיבוב ${state.round}`;
+  document.getElementById('current-letter').innerText = state.letter;
+  document.getElementById('btn-stop').disabled = false;
+
+  const form = document.getElementById('categories-form');
+  form.innerHTML = CATEGORIES.map(c => `
+    <div class="cat-box">
+      <label>${c.label} (באות ${state.letter})</label>
+      <input type="text" id="inp-${c.id}" placeholder="${c.label}..." autocomplete="off" />
+    </div>
+  `).join('');
+
+  let sec = 0;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    sec++;
+    const m = String(Math.floor(sec/60)).padStart(2,'0');
+    const s = String(sec%60).padStart(2,'0');
+    document.getElementById('timer-label').innerText = `${m}:${s}`;
+  }, 1000);
+}
+
+document.getElementById('btn-stop').onclick = () => {
+  if (isHost) {
+    if (!isSolo) broadcast({ type: 'FORCE_SUBMIT' });
+    submitMyAnswers();
+  } else {
+    connections['host'].send({ type: 'STOP_PRESSED' });
+    submitMyAnswers();
+  }
+};
+
+function submitMyAnswers() {
+  clearInterval(timerInterval);
+  document.getElementById('btn-stop').disabled = true;
+  const answers = {};
+  CATEGORIES.forEach(c => {
+    const inp = document.getElementById('inp-' + c.id);
+    answers[c.id] = inp ? inp.value.trim() : '';
+  });
+
+  if (isHost) {
+    state.submissions[myId] = answers;
+    checkAllSubmitted();
+  } else {
+    connections['host'].send({ type: 'SUBMIT', answers });
+  }
+}
+
+function checkAllSubmitted() {
+  const expected = Object.keys(state.players).length;
+  if (Object.keys(state.submissions).length >= expected) {
+    computeRoundScores(false);
+    if (!isSolo) broadcast({ type: 'SHOW_RESULTS', state });
+    renderResultsUI();
+  }
+}
+
+function computeRoundScores(keepOverrides) {
+  const playerIds = Object.keys(state.players);
+  if (!keepOverrides) {
+    state.roundScores = {};
+    playerIds.forEach(pid => { state.roundScores[pid] = {}; });
+  }
+
+  CATEGORIES.forEach(cat => {
+    const validNorms = {};
+    playerIds.forEach(pid => {
+      const raw = (state.submissions[pid] && state.submissions[pid][cat.id]) || '';
+      const prev = state.roundScores[pid]?.[cat.id];
+      const valid = (keepOverrides && prev && prev.overridden !== undefined)
+        ? prev.overridden
+        : isValidWord(cat.id, raw, state.letter);
+
+      const norm = valid ? normalizeHeb(raw) : '';
+      validNorms[pid] = { raw, valid, norm, overridden: prev?.overridden };
+    });
+
+    const totalValidPlayers = playerIds.filter(pid => validNorms[pid].valid).length;
+
+    playerIds.forEach(pid => {
+      const info = validNorms[pid];
+      let pts = 0;
+      if (info.valid) {
+        const sameCount = playerIds.filter(other => validNorms[other].valid && validNorms[other].norm === info.norm).length;
+        if (sameCount > 1) pts = 5;
+        else if (totalValidPlayers === 1) pts = 15;
+        else pts = 10;
+      }
+      state.roundScores[pid][cat.id] = {
+        word: info.raw || '—',
+        pts,
+        valid: info.valid,
+        overridden: info.overridden
+      };
+    });
+  });
+
+  // Recalculate cumulative totals
+  playerIds.forEach(pid => {
+    // Store base score before current round if not stored
+    if (state.players[pid].baseScore === undefined) {
+      state.players[pid].baseScore = state.players[pid].score;
+    }
+    const roundSum = CATEGORIES.reduce((acc, c) => acc + state.roundScores[pid][c.id].pts, 0);
+    state.players[pid].score = state.players[pid].baseScore + roundSum;
+  });
+}
+
+// Dispute System
+function triggerDispute(targetPlayerId, catId, proposeValid) {
+  if (isHost) {
+    openDispute(targetPlayerId, catId, proposeValid, myName);
+  } else {
+    connections['host'].send({ type: 'OPEN_DISPUTE', targetPlayerId, catId, proposeValid });
+  }
+}
+
+function openDispute(targetPlayerId, catId, proposeValid, proposerName) {
+  const word = state.roundScores[targetPlayerId][catId].word;
+  state.activeDispute = {
+    targetPlayerId,
+    catId,
+    word,
+    proposeValid,
+    proposerName,
+    votes: { [myId]: true }
+  };
+  if (isSolo) {
+    applyDisputeOutcome(proposeValid);
+    return;
+  }
+  broadcastState();
+  renderResultsUI();
+}
+
+function castDisputeVote(approve) {
+  if (isHost) {
+    recordDisputeVote(myId, approve);
+  } else {
+    connections['host'].send({ type: 'VOTE_DISPUTE', approve });
+  }
+}
+
+function recordDisputeVote(voterId, approve) {
+  if (!state.activeDispute) return;
+  state.activeDispute.votes[voterId] = approve;
+  const totalPlayers = Object.keys(state.players).length;
+  const votesArr = Object.values(state.activeDispute.votes);
+
+  if (votesArr.length >= totalPlayers) {
+    const yesCount = votesArr.filter(Boolean).length;
+    const passed = yesCount > totalPlayers / 2;
+    applyDisputeOutcome(passed ? state.activeDispute.proposeValid : !state.activeDispute.proposeValid);
+  } else {
+    broadcastState();
+    renderResultsUI();
+  }
+}
+
+function applyDisputeOutcome(finalValid) {
+  const d = state.activeDispute;
+  if (!d) return;
+  state.roundScores[d.targetPlayerId][d.catId].overridden = finalValid;
+  state.activeDispute = null;
+  computeRoundScores(true);
+  if (!isSolo) broadcastState();
+  renderResultsUI();
+}
+
+function renderResultsUI() {
+  showScreen('screen-results');
+  // Lock baseScore for next round when moving forward
+  document.getElementById('btn-next-round').onclick = () => {
+    Object.values(state.players).forEach(p => { p.baseScore = p.score; });
+    startNewRound();
+  };
+
+  document.getElementById('results-title').innerText = `תוצאות סיבוב ${state.round} (אות ${state.letter})`;
+  document.getElementById('host-next-controls').classList.toggle('hidden', !isHost);
+  document.getElementById('guest-next-msg').classList.toggle('hidden', isHost);
+
+  // Active dispute banner
+  const dBox = document.getElementById('active-dispute-box');
+  if (state.activeDispute) {
+    dBox.classList.remove('hidden');
+    const d = state.activeDispute;
+    const targetName = state.players[d.targetPlayerId]?.name || '';
+    const catLabel = CATEGORIES.find(c => c.id === d.catId)?.label || '';
+    const actionTxt = d.proposeValid ? 'לאשר' : 'לפסול';
+    document.getElementById('dispute-text').innerText =
+      `⚖️ ערעור מאת ${d.proposerName}: ${actionTxt} את "${d.word}" (${catLabel}) של ${targetName}?`;
+    const alreadyVoted = d.votes[myId] !== undefined;
+    document.getElementById('dispute-vote-btns').classList.toggle('hidden', alreadyVoted);
+    document.getElementById('dispute-status').innerText =
+      `הצביעו: ${Object.keys(d.votes).length} מתוך ${Object.keys(state.players).length}`;
+  } else {
+    dBox.classList.add('hidden');
+  }
+
+  // Results Table
+  const playerIds = Object.keys(state.players);
+  let html = `<tr><th>קטגוריה</th>${playerIds.map(pid => `<th>${state.players[pid].name}</th>`).join('')}</tr>`;
+
+  CATEGORIES.forEach(cat => {
+    html += `<tr><td><strong>${cat.label}</strong></td>`;
+    playerIds.forEach(pid => {
+      const cell = state.roundScores[pid][cat.id];
+      const hasWord = cell.word && cell.word !== '—';
+      let disputeBtn = '';
+      if (hasWord && !state.activeDispute) {
+        if (!cell.valid) {
+          disputeBtn = `<br><button class="secondary small" style="margin-top:4px;font-size:11px;" onclick="triggerDispute('${pid}','${cat.id}',true)">⚖️ ערער (אשר)</button>`;
+        } else {
+          disputeBtn = `<br><button class="secondary small" style="margin-top:4px;font-size:11px;" onclick="triggerDispute('${pid}','${cat.id}',false)">🚫 ערער (פסול)</button>`;
+        }
+      }
+      html += `<td>${cell.word} <span class="pts-${cell.pts}">(${cell.pts})</span>${disputeBtn}</td>`;
+    });
+    html += `</tr>`;
+  });
+  document.getElementById('results-table').innerHTML = html;
+
+  // Scoreboard
+  const sorted = Object.values(state.players).sort((a,b) => b.score - a.score);
+  document.getElementById('scoreboard').innerHTML = sorted.map((p, i) =>
+    `<span class="player-pill">${i === 0 ? '🏆' : '👤'} ${p.name}: <strong>${p.score} נק'</strong></span>`
+  ).join('');
+}
+</script>
+</body>
+</html>
