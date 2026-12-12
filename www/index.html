@@ -109,7 +109,7 @@
 
     .nav-btn {
       width: auto;
-      padding: 6px 12px;
+      padding: 6px 10px;
       font-size: 13px;
       font-weight: 700;
       border-radius: 8px;
@@ -122,6 +122,8 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .nav-btn:active {
       transform: translate(1px, 1px);
@@ -130,13 +132,16 @@
 
     h1 {
       font-family: 'Suez One', 'Rubik', serif;
-      font-size: 32px;
+      font-size: clamp(20px, 5.5vw, 32px);
+      line-height: 1.15;
+      white-space: nowrap;
       margin: 0;
       text-align: center;
       color: var(--ink-blue);
       letter-spacing: 0.5px;
       text-shadow: 1px 1px 0 rgba(30, 58, 138, 0.15);
       flex: 1;
+      min-width: 0;
     }
 
     h2 {
@@ -401,7 +406,7 @@
   <!-- TOP HEADER WITH MENU ARROW & SOUND TOGGLE -->
   <div class="top-bar">
     <button id="btn-back-menu" class="nav-btn hidden" title="חזרה לתפריט הראשי">↩ תפריט</button>
-    <div id="header-spacer" style="width:74px;"></div>
+    <div id="header-spacer" style="width:42px; flex-shrink:0;"></div>
     <h1>🌍 ארץ עיר</h1>
     <button id="btn-sound" class="nav-btn" title="צלילים">🔊</button>
   </div>
@@ -531,6 +536,7 @@ function playTone(freq, type = 'sine', duration = 0.08, vol = 0.12) {
   if (!soundEnabled) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = type;
@@ -558,6 +564,15 @@ document.getElementById('btn-sound').onclick = () => {
   soundEnabled = !soundEnabled;
   document.getElementById('btn-sound').innerText = soundEnabled ? '🔊' : '🔇';
 };
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 // Normalize Hebrew text
 function normalizeHeb(str) {
@@ -659,6 +674,14 @@ document.getElementById('btn-solo').onclick = () => {
 };
 
 document.getElementById('btn-create').onclick = () => {
+  if (typeof Peer === 'undefined') {
+    document.getElementById('lobby-status').innerText = 'שגיאה בטעינת PeerJS — בדוק חיבור אינטרנט';
+    return;
+  }
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+    peer = null;
+  }
   myName = document.getElementById('player-name').value.trim() || 'מארח';
   isHost = true; isSolo = false;
   roomCode = generateRoomCode();
@@ -684,11 +707,19 @@ document.getElementById('btn-create').onclick = () => {
 };
 
 document.getElementById('btn-join').onclick = () => {
+  if (typeof Peer === 'undefined') {
+    document.getElementById('lobby-status').innerText = 'שגיאה בטעינת PeerJS — בדוק חיבור אינטרנט';
+    return;
+  }
   myName = document.getElementById('player-name').value.trim() || 'שחקן';
   const code = document.getElementById('join-code').value.trim().toUpperCase();
   if (code.length !== 4) {
     document.getElementById('lobby-status').innerText = 'הכנס קוד חדר בן 4 אותיות';
     return;
+  }
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+    peer = null;
   }
   isHost = false; isSolo = false; roomCode = code;
   document.getElementById('lobby-status').innerText = 'מתחבר לחדר ' + code + '...';
@@ -734,7 +765,7 @@ function setupHostConnection(conn) {
       broadcast({ type: 'FORCE_SUBMIT' });
       submitMyAnswers();
     } else if (data.type === 'OPEN_DISPUTE') {
-      openDispute(data.targetPlayerId, data.catId, data.proposeValid, state.players[conn.peer].name);
+      openDispute(data.targetPlayerId, data.catId, data.proposeValid, state.players[conn.peer]?.name || 'שחקן', conn.peer);
     } else if (data.type === 'VOTE_DISPUTE') {
       recordDisputeVote(conn.peer, data.approve);
     }
@@ -793,7 +824,7 @@ function enterRoomUI() {
 function renderRoomPlayers() {
   const el = document.getElementById('players-list');
   el.innerHTML = Object.entries(state.players).map(([id, p]) =>
-    `<span class="player-pill">👤 ${p.name}${id === myId ? '(אני)' : ''}</span>`
+    `<span class="player-pill">👤 ${escapeHtml(p.name)}${id === myId ? ' (אני)' : ''}</span>`
   ).join('');
 }
 
@@ -963,13 +994,13 @@ function computeRoundScores(keepOverrides) {
 function triggerDispute(targetPlayerId, catId, proposeValid) {
   playSound('dispute');
   if (isHost) {
-    openDispute(targetPlayerId, catId, proposeValid, myName);
-  } else {
+    openDispute(targetPlayerId, catId, proposeValid, myName, myId);
+  } else if (connections['host']?.open) {
     connections['host'].send({ type: 'OPEN_DISPUTE', targetPlayerId, catId, proposeValid });
   }
 }
 
-function openDispute(targetPlayerId, catId, proposeValid, proposerName) {
+function openDispute(targetPlayerId, catId, proposeValid, proposerName, proposerId = myId) {
   const word = state.roundScores[targetPlayerId][catId].word;
   state.activeDispute = {
     targetPlayerId,
@@ -977,7 +1008,7 @@ function openDispute(targetPlayerId, catId, proposeValid, proposerName) {
     word,
     proposeValid,
     proposerName,
-    votes: { [myId]: true }
+    votes: { [proposerId]: true }
   };
   if (isSolo) {
     applyDisputeOutcome(proposeValid);
@@ -1026,4 +1057,85 @@ function renderResultsUI() {
   const isFinalRound = state.round >= MAX_ROUNDS;
 
   document.getElementById('results-title').innerText =
-    `ת
+    `תוצאות סיבוב ${state.round} מתוך ${MAX_ROUNDS} (אות ${state.letter})`;
+
+  document.getElementById('host-next-controls').classList.toggle('hidden', !isHost);
+  document.getElementById('guest-next-msg').classList.toggle('hidden', isHost);
+
+  const nextBtn = document.getElementById('btn-next-round');
+  if (isFinalRound) {
+    nextBtn.innerText = '🏆 סיכום 5 סיבובים — למנצחים!';
+    nextBtn.onclick = () => {
+      if (!isSolo) broadcast({ type: 'SHOW_PODIUM', state });
+      renderPodiumUI();
+    };
+  } else {
+    nextBtn.innerText = 'סיבוב הבא ➡️';
+    nextBtn.onclick = () => startNewRound(false);
+  }
+
+  // Active dispute banner
+  const dBox = document.getElementById('active-dispute-box');
+  if (state.activeDispute) {
+    dBox.classList.remove('hidden');
+    const d = state.activeDispute;
+    const targetName = state.players[d.targetPlayerId]?.name || '';
+    const catLabel = CATEGORIES.find(c => c.id === d.catId)?.label || '';
+    const actionTxt = d.proposeValid ? 'לאשר' : 'לפסול';
+    document.getElementById('dispute-text').innerText =
+      `⚖️ ערעור מאת ${d.proposerName}: ${actionTxt} את "${d.word}" (${catLabel}) של ${targetName}?`;
+    const alreadyVoted = d.votes[myId] !== undefined;
+    document.getElementById('dispute-vote-btns').classList.toggle('hidden', alreadyVoted);
+    document.getElementById('dispute-status').innerText =
+      `הצביעו: ${Object.keys(d.votes).length} מתוך ${Object.keys(state.players).length}`;
+  } else {
+    dBox.classList.add('hidden');
+  }
+
+  // Results Table
+  const playerIds = Object.keys(state.players);
+  let html = `<tr><th>קטגוריה</th>${playerIds.map(pid => `<th>${escapeHtml(state.players[pid].name)}</th>`).join('')}</tr>`;
+
+  CATEGORIES.forEach(cat => {
+    html += `<tr><td class="cat-col">${cat.label}</td>`;
+    playerIds.forEach(pid => {
+      const cell = state.roundScores[pid]?.[cat.id] || { word: '—', pts: 0, valid: false };
+      const hasWord = cell.word && cell.word !== '—';
+      let disputeBtn = '';
+      if (hasWord && !state.activeDispute) {
+        if (!cell.valid) {
+          disputeBtn = `<br><button class="secondary small" style="margin-top:4px;font-size:11px;" onclick="triggerDispute('${pid}','${cat.id}',true)">⚖️ ערער (אשר)</button>`;
+        } else {
+          disputeBtn = `<br><button class="secondary small" style="margin-top:4px;font-size:11px;" onclick="triggerDispute('${pid}','${cat.id}',false)">🚫 ערער (פסול)</button>`;
+        }
+      }
+      html += `<td>${escapeHtml(cell.word)} <span class="score-circle pts-${cell.pts}">${cell.pts}</span>${disputeBtn}</td>`;
+    });
+    html += `</tr>`;
+  });
+  document.getElementById('results-table').innerHTML = html;
+
+  // Scoreboard
+  const sorted = Object.values(state.players).sort((a, b) => b.score - a.score);
+  document.getElementById('scoreboard').innerHTML = sorted.map((p, i) =>
+    `<span class="player-pill">${i === 0 ? '🏆' : '👤'} ${escapeHtml(p.name)}: <strong>${p.score} נק'</strong></span>`
+  ).join('');
+}
+
+function renderPodiumUI() {
+  showScreen('screen-gameover');
+  playSound('win');
+  document.getElementById('host-rematch-controls').classList.toggle('hidden', !isHost);
+
+  const medals = ['🥇', '🥈', '🥉', '🏅'];
+  const sorted = Object.values(state.players).sort((a, b) => b.score - a.score);
+  document.getElementById('podium-list').innerHTML = sorted.map((p, i) => `
+    <div class="podium-card ${i === 0 ? 'podium-1' : ''}">
+      <span>${medals[i] || '🏅'} ${escapeHtml(p.name)}</span>
+      <span>${p.score} נק'</span>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
