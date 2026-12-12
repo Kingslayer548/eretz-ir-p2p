@@ -1,0 +1,11 @@
+{
+  "name": "eretz-ir-p2p",
+  "version": "1.0.0",
+  "description": "4-Player P2P Eretz Ir Game",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
