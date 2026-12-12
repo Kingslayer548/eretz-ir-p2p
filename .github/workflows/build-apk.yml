@@ -24,14 +24,16 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Capacitor dependencies
         run: npm install
 
       - name: Generate Android project
-        run: npx cap add android
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Accept Android SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Build Debug APK
         run: |
