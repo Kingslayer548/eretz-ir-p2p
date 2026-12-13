@@ -1,9 +1,20 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ארץ עיר</title>
+  <meta name="description" content="4-Player P2P Eretz Ir Game" />
+  <meta property="og:title" content="ארץ עיר" />
+  <meta property="og:description" content="4-Player P2P Eretz Ir Game" />
+  <meta name="theme-color" content="#0f1117" id="meta-theme-color" />
+  <script>
+    try {
+      if (localStorage.getItem('eretzir_theme') === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&family=Suez+One&display=swap" rel="stylesheet">
@@ -13,18 +24,84 @@
   <style>
     :root {
       --desk-bg: #2b2623;
+      --desk-dot: #3d3632;
       --paper: #fdfbf7;
+      --paper-edge: #e2e8f0;
       --paper-line: #cbd5e1;
-      --margin-red: #ef4444;
+      --margin-red: rgba(239, 68, 68, 0.55);
+      --surface-box: rgba(255, 255, 255, 0.82);
+      --surface-card: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-input: rgba(255, 255, 255, 0.9);
+      --surface-input-focus: #eff6ff;
+      --border-soft: #cbd5e1;
+      --border-strong: #94a3b8;
       --ink-blue: #1e3a8a;
       --ink-dark: #1e293b;
       --ink-muted: #64748b;
+      --btn-primary-bg: #dbeafe;
+      --btn-primary-ink: #1e3a8a;
+      --btn-sec-bg: #f1f5f9;
+      --btn-sec-ink: #1e293b;
+      --btn-ok-bg: #dcfce7;
+      --btn-bad-bg: #fee2e2;
+      --btn-shadow: #1e293b;
       --sticky-yellow: #fef08a;
       --sticky-border: #eab308;
+      --sticky-ink: #854d0e;
       --stamp-green: #15803d;
       --stamp-red: #b91c1c;
       --stamp-purple: #6d28d9;
       --stamp-amber: #b45309;
+      --pts15-bg: #f3e8ff;
+      --pts10-bg: #dcfce7;
+      --pts5-bg: #fef3c7;
+      --pts0-bg: #fee2e2;
+      --podium1-bg: #fef9c3;
+      --podium1-border: #ca8a04;
+      --th-bg: #e2e8f0;
+      --hint-bg: #eff6ff;
+    }
+
+    html.dark {
+      --desk-bg: #0c0f15;
+      --desk-dot: #1d2432;
+      --paper: #161b24;
+      --paper-edge: #0b0e14;
+      --paper-line: rgba(148, 163, 184, 0.14);
+      --margin-red: rgba(248, 113, 113, 0.36);
+      --surface-box: rgba(28, 35, 48, 0.88);
+      --surface-card: #1f2736;
+      --surface-subtle: #1a212e;
+      --surface-input: #10151f;
+      --surface-input-focus: #152033;
+      --border-soft: #2e394d;
+      --border-strong: #475569;
+      --ink-blue: #93c5fd;
+      --ink-dark: #e2e8f0;
+      --ink-muted: #94a3b8;
+      --btn-primary-bg: #1e3a5f;
+      --btn-primary-ink: #dbeafe;
+      --btn-sec-bg: #263042;
+      --btn-sec-ink: #e2e8f0;
+      --btn-ok-bg: #133325;
+      --btn-bad-bg: #3b171b;
+      --btn-shadow: #070a0f;
+      --sticky-yellow: #2b2310;
+      --sticky-border: #ca8a04;
+      --sticky-ink: #fde047;
+      --stamp-green: #4ade80;
+      --stamp-red: #f87171;
+      --stamp-purple: #c4b5fd;
+      --stamp-amber: #fbbf24;
+      --pts15-bg: #2e1d4a;
+      --pts10-bg: #133524;
+      --pts5-bg: #38280d;
+      --pts0-bg: #3f181c;
+      --podium1-bg: #2e2611;
+      --podium1-border: #eab308;
+      --th-bg: #242d3d;
+      --hint-bg: #17253d;
     }
 
     * {
@@ -36,13 +113,14 @@
     body {
       margin: 0;
       background-color: var(--desk-bg);
-      background-image: radial-gradient(#3d3632 1px, transparent 1px);
+      background-image: radial-gradient(var(--desk-dot) 1px, transparent 1px);
       background-size: 18px 18px;
       color: var(--ink-dark);
       min-height: 100vh;
       padding: 10px;
       display: flex;
       justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     /* Notebook Sheet Container */
@@ -61,10 +139,11 @@
       );
       border-radius: 6px 16px 16px 6px;
       box-shadow:
-        -6px 0 0 #e2e8f0,
+        -6px 0 0 var(--paper-edge),
         -10px 6px 24px rgba(0, 0, 0, 0.45);
       padding: 16px 46px 28px 18px;
       overflow-x: hidden;
+      transition: background-color 0.2s ease;
     }
 
     /* Classic Red Margin Line (Right side for RTL) */
@@ -75,7 +154,7 @@
       bottom: 0;
       right: 34px;
       width: 2px;
-      background: rgba(239, 68, 68, 0.55);
+      background: var(--margin-red);
       pointer-events: none;
     }
 
@@ -96,7 +175,7 @@
       height: 16px;
       border-radius: 50%;
       background: var(--desk-bg);
-      box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.65);
     }
 
     /* Top Header Bar */
@@ -108,6 +187,12 @@
       min-height: 36px;
       gap: 8px;
     }
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
 
     .nav-btn {
       width: auto;
@@ -115,10 +200,10 @@
       font-size: 13px;
       font-weight: 700;
       border-radius: 8px;
-      border: 1.5px solid var(--ink-dark);
-      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-card);
       color: var(--ink-dark);
-      box-shadow: 2px 2px 0 var(--ink-dark);
+      box-shadow: 2px 2px 0 var(--btn-shadow);
       cursor: pointer;
       margin: 0;
       display: inline-flex;
@@ -126,10 +211,11 @@
       gap: 4px;
       white-space: nowrap;
       flex-shrink: 0;
+      min-height: 36px;
     }
     .nav-btn:active {
       transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0 var(--ink-dark);
+      box-shadow: 1px 1px 0 var(--btn-shadow);
     }
 
     h1 {
@@ -153,7 +239,7 @@
       color: var(--ink-blue);
       text-decoration: underline;
       text-decoration-style: wavy;
-      text-decoration-color: rgba(30, 58, 138, 0.35);
+      text-decoration-color: rgba(147, 197, 253, 0.4);
       text-underline-offset: 5px;
     }
 
@@ -165,8 +251,8 @@
     }
 
     .section-box {
-      background: rgba(255, 255, 255, 0.78);
-      border: 1.5px solid #cbd5e1;
+      background: var(--surface-box);
+      border: 1.5px solid var(--border-soft);
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 14px;
@@ -186,7 +272,7 @@
       padding: 8px 10px;
       border: none;
       border-bottom: 2px solid var(--ink-blue);
-      background: rgba(255, 255, 255, 0.85);
+      background: var(--surface-input);
       color: var(--ink-blue);
       font-size: 17px;
       font-weight: 700;
@@ -197,18 +283,18 @@
     select {
       font-size: 14px;
       padding: 7px 8px;
-      border: 1.5px solid #94a3b8;
+      border: 1.5px solid var(--border-strong);
       border-radius: 8px;
       margin-bottom: 0;
     }
     input[type="text"]::placeholder {
-      color: #94a3b8;
+      color: var(--ink-muted);
       font-weight: 400;
     }
     input[type="text"]:focus, select:focus {
       outline: none;
-      background: #eff6ff;
-      border-bottom-color: #2563eb;
+      background: var(--surface-input-focus);
+      border-bottom-color: #3b82f6;
     }
 
     /* Hand-drawn / Sketch Buttons */
@@ -216,42 +302,42 @@
       width: 100%;
       padding: 12px 14px;
       border-radius: 10px;
-      border: 2px solid var(--ink-dark);
-      background: #dbeafe;
-      color: var(--ink-blue);
+      border: 2px solid var(--border-strong);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
       font-weight: 800;
       font-size: 16px;
       cursor: pointer;
-      box-shadow: 3px 3px 0 var(--ink-dark);
+      box-shadow: 3px 3px 0 var(--btn-shadow);
       transition: transform 0.1s, box-shadow 0.1s;
       margin-bottom: 8px;
     }
     button:active:not(:disabled) {
       transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink-dark);
+      box-shadow: 1px 1px 0 var(--btn-shadow);
     }
     button.secondary {
-      background: #f1f5f9;
-      color: var(--ink-dark);
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-ink);
     }
     button.success {
-      background: #dcfce7;
+      background: var(--btn-ok-bg);
       color: var(--stamp-green);
       border-color: var(--stamp-green);
       box-shadow: 3px 3px 0 var(--stamp-green);
     }
     button.danger {
-      background: #fee2e2;
+      background: var(--btn-bad-bg);
       color: var(--stamp-red);
       border-color: var(--stamp-red);
       box-shadow: 3px 3px 0 var(--stamp-red);
     }
     button.small {
-      padding: 5px 9px;
+      padding: 6px 10px;
       font-size: 12px;
       width: auto;
       margin: 0;
-      box-shadow: 2px 2px 0 var(--ink-dark);
+      box-shadow: 2px 2px 0 var(--btn-shadow);
     }
     button:disabled {
       opacity: 0.45;
@@ -275,7 +361,7 @@
       border-radius: 4px 4px 16px 4px;
       padding: 12px;
       text-align: center;
-      box-shadow: 3px 4px 10px rgba(0,0,0,0.12);
+      box-shadow: 3px 4px 10px rgba(0,0,0,0.22);
       margin: 10px auto 14px;
       max-width: 300px;
       transform: rotate(-1deg);
@@ -284,7 +370,7 @@
       font-size: 32px;
       font-weight: 900;
       letter-spacing: 6px;
-      color: var(--ink-dark);
+      color: var(--sticky-ink);
       user-select: all;
       margin: 4px 0;
     }
@@ -293,7 +379,7 @@
       padding: 6px;
       background: #fff;
       border-radius: 8px;
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border-soft);
       margin: 8px auto 4px;
     }
     .qr-wrap img, .qr-wrap svg {
@@ -304,11 +390,11 @@
 
     /* Settings & Stats Cards */
     .settings-box {
-      background: #f8fafc;
-      border: 1.5px dashed #94a3b8;
+      background: var(--surface-subtle);
+      border: 1.5px dashed var(--border-strong);
       border-radius: 10px;
-      padding: 10px 12px;
-      margin: 10px 0 12px;
+      padding: 12px;
+      margin: 12px 0 0;
     }
     .settings-grid {
       display: grid;
@@ -332,39 +418,149 @@
       font-size: 12px;
       font-weight: 700;
       border-radius: 99px;
-      border: 1.5px solid #94a3b8;
-      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-card);
       color: var(--ink-muted);
       box-shadow: none;
     }
     .chip.active {
-      background: #dbeafe;
-      color: var(--ink-blue);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
       border-color: var(--ink-blue);
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-top: 8px;
     }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
     .stat-card {
-      background: #fff;
-      border: 1.5px solid #cbd5e1;
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
       border-radius: 8px;
-      padding: 8px;
+      padding: 8px 6px;
       text-align: center;
     }
     .stat-val {
       font-size: 20px;
       font-weight: 900;
       color: var(--ink-blue);
+      font-variant-numeric: tabular-nums;
     }
     .stat-lbl {
       font-size: 11px;
       color: var(--ink-muted);
       font-weight: 700;
+    }
+
+    /* Lobby Extras: Warm-up & Scoring Rules */
+    .lobby-subhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-blue);
+      margin-bottom: 8px;
+    }
+    .warmup-prompt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .warmup-letter {
+      font-family: 'Suez One', 'Rubik', serif;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border: 2.5px solid var(--ink-blue);
+      border-radius: 10px;
+      background: var(--surface-card);
+      color: var(--ink-blue);
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .warmup-feedback {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .warmup-feedback.ok { color: var(--stamp-green); }
+    .warmup-feedback.bad { color: var(--stamp-red); }
+    .warmup-done {
+      background: var(--btn-ok-bg);
+      border: 1.5px solid var(--stamp-green);
+      color: var(--stamp-green);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      font-weight: 800;
+    }
+    .warmup-done-title {
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+    .warmup-done-sub {
+      font-size: 12px;
+      color: var(--ink-dark);
+      font-weight: 600;
+      opacity: 0.9;
+    }
+    .stats-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 460px) {
+      .rules-grid { grid-template-columns: 1fr; }
+    }
+    .rule-item {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .rule-item strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .rules-note {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      text-align: center;
     }
 
     /* Stamped Letter Box */
@@ -376,12 +572,12 @@
       margin: 4px auto 12px;
       border: 3.5px solid var(--ink-blue);
       border-radius: 16px;
-      background: #fff;
+      background: var(--surface-card);
       color: var(--ink-blue);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 4px 4px 0 rgba(30, 58, 138, 0.2);
+      box-shadow: 4px 4px 0 rgba(30, 58, 138, 0.25);
       transform: rotate(-2deg);
     }
     .letter-stamp.rolling {
@@ -402,13 +598,68 @@
     .cat-box label {
       color: var(--ink-dark);
       font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .cat-status {
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .cat-box.letter-ok .cat-status { color: var(--stamp-green); }
+    .cat-box.letter-ok input[type="text"] { border-bottom-color: var(--stamp-green); }
+    .cat-box.letter-warn .cat-status { color: var(--stamp-amber); }
+    .cat-box.letter-warn input[type="text"] { border-bottom-color: var(--stamp-amber); }
+
+    .timer-urgent {
+      color: var(--stamp-red) !important;
+      animation: pulseWarn 0.55s infinite alternate;
+    }
+
+    .mvp-banner {
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-blue);
+      margin: 10px 0 6px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+    .seg-btn {
+      width: auto;
+      margin: 0;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      box-shadow: none;
+    }
+    .seg-btn.active {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
     }
 
     .player-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #fff;
+      background: var(--surface-card);
       border: 1.5px solid var(--ink-blue);
       color: var(--ink-blue);
       padding: 4px 11px;
@@ -418,13 +669,13 @@
       margin: 3px;
     }
     .player-pill.ready {
-      background: #dcfce7;
+      background: var(--btn-ok-bg);
       border-color: var(--stamp-green);
       color: var(--stamp-green);
     }
 
     .countdown-banner {
-      background: #fee2e2;
+      background: var(--btn-bad-bg);
       border: 2px solid var(--stamp-red);
       color: var(--stamp-red);
       border-radius: 10px;
@@ -446,22 +697,23 @@
       border-collapse: collapse;
       margin-top: 8px;
       font-size: 14px;
-      background: rgba(255,255,255,0.88);
+      background: var(--surface-card);
     }
     th, td {
-      border: 1.5px solid #94a3b8;
+      border: 1.5px solid var(--border-soft);
       padding: 7px 6px;
       text-align: right;
       vertical-align: top;
+      color: var(--ink-dark);
     }
     th {
-      background: #e2e8f0;
+      background: var(--th-bg);
       color: var(--ink-dark);
       font-weight: 800;
     }
     td.cat-col {
       font-weight: 800;
-      background: #f8fafc;
+      background: var(--surface-subtle);
       white-space: nowrap;
     }
 
@@ -475,7 +727,7 @@
       margin-top: 4px;
       font-size: 11px;
       color: var(--ink-blue);
-      background: #eff6ff;
+      background: var(--hint-bg);
       border-radius: 6px;
       padding: 3px 6px;
       font-weight: 600;
@@ -492,11 +744,12 @@
       font-weight: 900;
       border: 1.5px solid currentColor;
       margin-right: 4px;
+      font-variant-numeric: tabular-nums;
     }
-    .pts-15 { color: var(--stamp-purple); background: #f3e8ff; }
-    .pts-10 { color: var(--stamp-green); background: #dcfce7; }
-    .pts-5  { color: var(--stamp-amber); background: #fef3c7; }
-    .pts-0  { color: var(--stamp-red); background: #fee2e2; }
+    .pts-15 { color: var(--stamp-purple); background: var(--pts15-bg); }
+    .pts-10 { color: var(--stamp-green); background: var(--pts10-bg); }
+    .pts-5  { color: var(--stamp-amber); background: var(--pts5-bg); }
+    .pts-0  { color: var(--stamp-red); background: var(--pts0-bg); }
 
     .dispute-banner {
       background: var(--sticky-yellow);
@@ -508,8 +761,8 @@
     }
 
     .podium-card {
-      background: #fff;
-      border: 2px solid var(--ink-dark);
+      background: var(--surface-card);
+      border: 2px solid var(--border-strong);
       border-radius: 12px;
       padding: 12px 16px;
       margin-bottom: 10px;
@@ -518,9 +771,10 @@
       align-items: center;
       font-size: 18px;
       font-weight: 800;
-      box-shadow: 3px 3px 0 var(--ink-dark);
+      box-shadow: 3px 3px 0 var(--btn-shadow);
+      color: var(--ink-dark);
     }
-    .podium-1 { background: #fef9c3; border-color: #ca8a04; font-size: 21px; }
+    .podium-1 { background: var(--podium1-bg); border-color: var(--podium1-border); font-size: 21px; }
 
     /* Confetti Layer */
     .confetti-layer {
@@ -554,12 +808,15 @@
     <span></span><span></span><span></span><span></span><span></span><span></span>
   </div>
 
-  <!-- TOP HEADER WITH MENU ARROW & SOUND TOGGLE -->
+  <!-- TOP HEADER WITH MENU ARROW, THEME TOGGLE & SOUND TOGGLE -->
   <div class="top-bar">
     <button id="btn-back-menu" class="nav-btn hidden" title="חזרה לתפריט הראשי">↩ תפריט</button>
-    <div id="header-spacer" style="width:42px; flex-shrink:0;"></div>
+    <div id="header-spacer" style="width:76px; flex-shrink:0;"></div>
     <h1>🌍 ארץ עיר</h1>
-    <button id="btn-sound" class="nav-btn" title="צלילים">🔊</button>
+    <div class="top-actions">
+      <button id="btn-theme" class="nav-btn" title="מצב תצוגה (כהה/בהיר)" aria-label="מצב תצוגה">☀️</button>
+      <button id="btn-sound" class="nav-btn" title="צלילים" aria-label="צלילים">🔊</button>
+    </div>
   </div>
 
   <!-- 1. LOBBY SCREEN -->
@@ -572,20 +829,65 @@
       <button id="btn-solo" class="secondary">בדיקה לבד (1 שחקן)</button>
     </div>
 
-    <hr style="border:none; border-top: 1.5px dashed #94a3b8; margin: 14px 0;" />
+    <hr style="border:none; border-top: 1.5px dashed var(--border-strong); margin: 14px 0;" />
 
     <label>יש לך קוד מחבר? (4 אותיות):</label>
     <div class="row">
-      <input type="text" id="join-code" placeholder="ABCD" maxlength="4" style="text-transform:uppercase; margin:0; text-align:center; font-weight:900; letter-spacing:4px;" />
+      <input type="text" id="join-code" placeholder="ABCD" autocomplete="off" style="text-transform:uppercase; margin:0; text-align:center; font-weight:900; letter-spacing:4px;" />
       <button id="btn-join" class="success" style="margin:0; width: 45%;">הצטרף</button>
     </div>
     <p id="lobby-status" style="color: var(--stamp-red); font-weight:700; text-align:center; font-size:14px; margin:10px 0 0;"></p>
 
-    <div style="text-align:center; margin-top: 12px;">
-      <button id="btn-toggle-stats" class="small secondary">📊 הסטטיסטיקה שלי</button>
+    <!-- Warm-up Mini Challenge (3 attempts) -->
+    <div class="settings-box" id="warmup-box">
+      <div class="lobby-subhead">
+        <span>✏️ חימום מהיר בזמן שממתינים</span>
+        <span id="warmup-progress" style="font-size:12px; color:var(--ink-muted); font-variant-numeric:tabular-nums;">אתגר 1 מתוך 3</span>
+      </div>
+      <div id="warmup-active">
+        <div class="warmup-prompt">
+          <div class="warmup-letter" id="warmup-letter">א</div>
+          <div style="flex:1; min-width:0;">
+            <div id="warmup-question" style="font-size:14px; font-weight:800; color:var(--ink-dark); margin-bottom:4px;"></div>
+            <div style="font-size:12px; color:var(--ink-muted);">הקלד תשובה אחת לבדיקה מול מילון המשחק</div>
+          </div>
+        </div>
+        <div class="row">
+          <input type="text" id="warmup-input" placeholder="הקלד תשובה..." autocomplete="off" style="margin:0;" />
+          <button id="btn-warmup-check" type="button" class="small" style="white-space:nowrap;">בדוק ✓</button>
+          <button id="btn-warmup-skip" type="button" class="small secondary" style="white-space:nowrap;">דלג ⏭</button>
+        </div>
+        <div id="warmup-feedback" class="warmup-feedback"></div>
+      </div>
+      <div id="warmup-done" class="warmup-done hidden">
+        <div class="warmup-done-title">אתה עכשיו מוכן למשחק!</div>
+        <div class="warmup-done-sub" id="warmup-done-sub"></div>
+      </div>
     </div>
-    <div id="stats-panel" class="settings-box hidden">
+
+    <!-- Personal Stats Summary -->
+    <div id="stats-panel" class="settings-box">
+      <div class="lobby-subhead" style="margin-bottom:4px;">
+        <span>📊 הסטטיסטיקה שלך</span>
+      </div>
       <div class="stats-grid" id="stats-grid"></div>
+      <div class="stats-meta-row">
+        <span id="stats-meta-text"></span>
+        <button id="btn-reset-stats" type="button" class="small secondary">איפוס נתונים</button>
+      </div>
+    </div>
+
+    <!-- Scoring & Quick Rules -->
+    <div class="settings-box">
+      <div class="lobby-subhead">
+        <span>📖 ניקוד וחוקי המחברת</span>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-item"><strong style="color:var(--stamp-purple);">15 נק׳</strong>תשובה יחידה</div>
+        <div class="rule-item"><strong style="color:var(--stamp-green);">10 נק׳</strong>תשובה ייחודית</div>
+        <div class="rule-item"><strong style="color:var(--stamp-amber);">5 נק׳</strong>תשובה משותפת</div>
+      </div>
+      <p class="rules-note">זיהוי חכם לכתיב מלא וחסר · אפשרות לערעור בהצבעה קבוצתית בסיום כל סיבוב</p>
     </div>
   </div>
 
@@ -594,7 +896,7 @@
     <h2 id="room-subtitle">חדר המתנה (עד 4 שחקנים)</h2>
 
     <div id="invite-box" class="sticky-note">
-      <div style="font-size:12px; font-weight:700; color:#854d0e;">קוד החדר להזמנה:</div>
+      <div style="font-size:12px; font-weight:700; color:var(--sticky-ink);">קוד החדר להזמנה:</div>
       <div class="code-text" id="display-room-code">----</div>
       <div id="qr-container" class="qr-wrap hidden"></div>
       <div class="row wrap" style="justify-content:center; margin-top:6px;">
@@ -647,7 +949,14 @@
       <div id="category-chips" class="chip-group"></div>
 
       <div id="solo-bot-row" class="hidden" style="text-align:center; margin-top:10px;">
-        <button id="btn-toggle-bot" class="chip">🤖 שחק נגד יריב בוט: כבוי</button>
+        <div>
+          <button id="btn-toggle-bot" type="button" class="chip">🤖 שחק נגד יריב בוט: כבוי</button>
+        </div>
+        <div id="bot-diff-group" class="seg-group hidden" role="group" aria-label="רמת קושי בוט">
+          <button type="button" class="seg-btn" data-diff="easy">קל</button>
+          <button type="button" class="seg-btn active" data-diff="medium">בינוני</button>
+          <button type="button" class="seg-btn" data-diff="hard">קשה</button>
+        </div>
       </div>
     </div>
 
@@ -689,12 +998,14 @@
         <button class="success small" onclick="castDisputeVote(true)">👍 מאשר תשובה</button>
         <button class="danger small" onclick="castDisputeVote(false)">👎 פוסל תשובה</button>
       </div>
-      <div id="dispute-status" style="font-size:13px; font-weight:700; color:#854d0e; margin-top:6px;"></div>
+      <div id="dispute-status" style="font-size:13px; font-weight:700; color:var(--sticky-ink); margin-top:6px;"></div>
     </div>
 
     <div style="overflow-x:auto;">
       <table id="results-table"></table>
     </div>
+
+    <div id="round-mvp-banner" class="mvp-banner hidden"></div>
 
     <h3>ניקוד מצטבר</h3>
     <div id="scoreboard" style="text-align:center; margin-bottom:10px;"></div>
@@ -753,7 +1064,9 @@ const PEER_CONFIG = {
 const STORAGE_KEYS = {
   NAME: 'eretzir_name',
   CUSTOM_DICT: 'eretzir_custom_dict',
-  STATS: 'eretzir_stats'
+  STATS: 'eretzir_stats',
+  THEME: 'eretzir_theme',
+  SETTINGS: 'eretzir_host_settings'
 };
 
 // LocalStorage Helpers
@@ -780,6 +1093,10 @@ function addCustomWord(catId, word) {
   }
 }
 
+function getCustomWordCount() {
+  return Object.values(customDict).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+}
+
 function getCategoryWords(catId) {
   const base = (window.DICT && window.DICT[catId]) || [];
   const extra = customDict[catId] || [];
@@ -787,7 +1104,8 @@ function getCategoryWords(catId) {
 }
 
 function loadStats() {
-  return loadJSON(STORAGE_KEYS.STATS, { gamesPlayed: 0, wins: 0, bestRoundScore: 0, totalScore: 0 });
+  const base = { gamesPlayed: 0, wins: 0, bestRoundScore: 0, totalScore: 0, winStreak: 0, bestStreak: 0 };
+  return { ...base, ...loadJSON(STORAGE_KEYS.STATS, {}) };
 }
 function recordMatchStats() {
   if (statsRecordedForGame) return;
@@ -796,9 +1114,17 @@ function recordMatchStats() {
   const me = state.players[myId];
   if (!me) return;
   const topScore = Math.max(...Object.values(state.players).map(p => p.score));
+  const wonMulti = me.score === topScore && Object.keys(state.players).length > 1;
+  const wonSolo = isSolo && !state.settings.useBot && me.score > 0;
+  const won = wonMulti || wonSolo;
   stats.gamesPlayed += 1;
-  if (me.score === topScore && Object.keys(state.players).length > 1) stats.wins += 1;
-  else if (isSolo && !state.settings.useBot && me.score > 0) stats.wins += 1;
+  if (won) {
+    stats.wins += 1;
+    stats.winStreak = (stats.winStreak || 0) + 1;
+    if (stats.winStreak > (stats.bestStreak || 0)) stats.bestStreak = stats.winStreak;
+  } else if (Object.keys(state.players).length > 1 || state.settings.useBot) {
+    stats.winStreak = 0;
+  }
   stats.totalScore += me.score;
   saveJSON(STORAGE_KEYS.STATS, stats);
   renderStatsPanel();
@@ -819,8 +1145,12 @@ function renderStatsPanel() {
     <div class="stat-card"><div class="stat-val">${s.gamesPlayed}</div><div class="stat-lbl">משחקים</div></div>
     <div class="stat-card"><div class="stat-val">${s.wins}</div><div class="stat-lbl">ניצחונות</div></div>
     <div class="stat-card"><div class="stat-val">${s.bestRoundScore}</div><div class="stat-lbl">שיא סיבוב</div></div>
-    <div class="stat-card"><div class="stat-val">${s.totalScore}</div><div class="stat-lbl">סה״כ נקודות</div></div>
+    <div class="stat-card"><div class="stat-val">${s.winStreak || 0}</div><div class="stat-lbl">רצף ניצחונות</div></div>
   `;
+  const metaEl = document.getElementById('stats-meta-text');
+  if (metaEl) {
+    metaEl.innerText = `סה״כ נקודות: ${s.totalScore} · שיא רצף: ${s.bestStreak || 0} · מילים מותאמות: ${getCustomWordCount()}`;
+  }
 }
 
 // Haptic Feedback
@@ -867,6 +1197,24 @@ document.getElementById('btn-sound').onclick = () => {
   soundEnabled = !soundEnabled;
   document.getElementById('btn-sound').innerText = soundEnabled ? '🔊' : '🔇';
 };
+
+function syncThemeUI() {
+  const isDark = document.documentElement.classList.contains('dark');
+  const btn = document.getElementById('btn-theme');
+  if (btn) {
+    btn.innerText = isDark ? '☀️' : '🌙';
+    btn.title = isDark ? 'עבור למצב בהיר' : 'עבור למצב כהה';
+  }
+  const meta = document.getElementById('meta-theme-color');
+  if (meta) meta.setAttribute('content', isDark ? '#0c0f15' : '#fdfbf7');
+}
+
+document.getElementById('btn-theme').onclick = () => {
+  const isDark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+  syncThemeUI();
+};
+syncThemeUI();
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -1008,14 +1356,40 @@ let currentScreen = 'screen-lobby';
 let historyPushed = false;
 
 function defaultSettings() {
-  return {
+  const fallback = {
     maxRounds: 5,
     roundTimeSec: 0,
     stopGraceSec: 5,
     minFillToStop: 0,
     categories: ALL_CATEGORIES.filter(c => c.defaultOn).map(c => c.id),
-    useBot: false
+    useBot: false,
+    botDifficulty: 'medium'
   };
+  const saved = loadJSON(STORAGE_KEYS.SETTINGS, null);
+  if (!saved || typeof saved !== 'object') return fallback;
+  const validCatIds = ALL_CATEGORIES.map(c => c.id);
+  const savedCats = Array.isArray(saved.categories) ? saved.categories.filter(id => validCatIds.includes(id)) : [];
+  return {
+    maxRounds: [3, 5, 10].includes(Number(saved.maxRounds)) ? Number(saved.maxRounds) : fallback.maxRounds,
+    roundTimeSec: [0, 60, 90, 120].includes(Number(saved.roundTimeSec)) ? Number(saved.roundTimeSec) : fallback.roundTimeSec,
+    stopGraceSec: [0, 5].includes(Number(saved.stopGraceSec)) ? Number(saved.stopGraceSec) : fallback.stopGraceSec,
+    minFillToStop: [0, 5, -1].includes(Number(saved.minFillToStop)) ? Number(saved.minFillToStop) : fallback.minFillToStop,
+    categories: savedCats.length ? savedCats : fallback.categories,
+    useBot: false,
+    botDifficulty: ['easy', 'medium', 'hard'].includes(saved.botDifficulty) ? saved.botDifficulty : 'medium'
+  };
+}
+
+function saveHostSettings() {
+  const s = state.settings;
+  saveJSON(STORAGE_KEYS.SETTINGS, {
+    maxRounds: s.maxRounds,
+    roundTimeSec: s.roundTimeSec,
+    stopGraceSec: s.stopGraceSec,
+    minFillToStop: s.minFillToStop,
+    categories: s.categories,
+    botDifficulty: s.botDifficulty || 'medium'
+  });
 }
 
 function createFreshState() {
@@ -1142,6 +1516,15 @@ try {
     try { localStorage.setItem(STORAGE_KEYS.NAME, e.target.value.trim()); } catch (err) {}
   });
 
+  function extractRoomCode(text) {
+    const raw = String(text || '').trim();
+    const urlMatch = raw.match(/[?&]room=([A-Za-z]{4})/i);
+    if (urlMatch) return urlMatch[1].toUpperCase();
+    const wordMatch = raw.match(/\b([A-Za-z]{4})\b/);
+    if (wordMatch) return wordMatch[1].toUpperCase();
+    return raw.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  }
+
   try {
     const params = new URLSearchParams(window.location.search);
     const r = (params.get('room') || '').trim().toUpperCase();
@@ -1150,10 +1533,121 @@ try {
     }
   } catch (e) {}
 
+  const joinInput = document.getElementById('join-code');
+  joinInput.addEventListener('paste', e => {
+    const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
+    if (pasted) {
+      e.preventDefault();
+      joinInput.value = extractRoomCode(pasted);
+    }
+  });
+  joinInput.addEventListener('input', () => {
+    const cleaned = extractRoomCode(joinInput.value);
+    if (joinInput.value !== cleaned) joinInput.value = cleaned;
+  });
+  joinInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('btn-join').click();
+    }
+  });
+
   renderStatsPanel();
-  document.getElementById('btn-toggle-stats').onclick = () => {
-    document.getElementById('stats-panel').classList.toggle('hidden');
+  document.getElementById('btn-reset-stats').onclick = () => {
+    if (!confirm('לאפס את הסטטיסטיקה והמילים המותאמות ששמרת?')) return;
+    try {
+      localStorage.removeItem(STORAGE_KEYS.STATS);
+      localStorage.removeItem(STORAGE_KEYS.CUSTOM_DICT);
+    } catch (e) {}
+    customDict = {};
+    renderStatsPanel();
   };
+
+  // Interactive Warm-Up Mini Challenge (strictly 3 attempts, no hint)
+  const MAX_WARMUP = 3;
+  let warmupAttempts = 0;
+  let warmupSolved = 0;
+  let warmupLocked = false;
+  let warmupState = { cat: ALL_CATEGORIES[0], letter: 'א' };
+
+  function pickWarmupPrompt() {
+    let chosen = null;
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const cat = ALL_CATEGORIES[Math.floor(Math.random() * ALL_CATEGORIES.length)];
+      const letter = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+      if (getExampleAnswers(cat.id, letter, 1).length > 0) {
+        chosen = { cat, letter };
+        break;
+      }
+    }
+    warmupState = chosen || { cat: ALL_CATEGORIES[0], letter: 'א' };
+    document.getElementById('warmup-progress').innerText = `אתגר ${warmupAttempts + 1} מתוך ${MAX_WARMUP}`;
+    document.getElementById('warmup-letter').innerText = warmupState.letter;
+    document.getElementById('warmup-question').innerText = `${warmupState.cat.label} באות ${warmupState.letter}׳`;
+    const inp = document.getElementById('warmup-input');
+    inp.value = '';
+    inp.placeholder = `הקלד ${warmupState.cat.label} באות ${warmupState.letter}...`;
+    const fb = document.getElementById('warmup-feedback');
+    fb.className = 'warmup-feedback';
+    fb.innerText = '';
+    warmupLocked = false;
+    document.getElementById('btn-warmup-check').disabled = false;
+    document.getElementById('btn-warmup-skip').disabled = false;
+  }
+
+  function advanceWarmup(solved) {
+    if (solved) warmupSolved += 1;
+    warmupAttempts += 1;
+    if (warmupAttempts >= MAX_WARMUP) {
+      document.getElementById('warmup-progress').innerText = `הושלם (${MAX_WARMUP}/${MAX_WARMUP})`;
+      document.getElementById('warmup-active').classList.add('hidden');
+      document.getElementById('warmup-done').classList.remove('hidden');
+      document.getElementById('warmup-done-sub').innerText =
+        `פתרת ${warmupSolved} מתוך ${MAX_WARMUP} נכון · בחר ליצור חדר או לשחק לבד למעלה`;
+    } else {
+      pickWarmupPrompt();
+    }
+  }
+
+  function checkWarmup() {
+    if (warmupLocked || warmupAttempts >= MAX_WARMUP) return;
+    const raw = document.getElementById('warmup-input').value.trim();
+    const fb = document.getElementById('warmup-feedback');
+    if (!raw) {
+      fb.className = 'warmup-feedback bad';
+      fb.innerText = 'הקלד מילה לבדיקה';
+      return;
+    }
+    warmupLocked = true;
+    document.getElementById('btn-warmup-check').disabled = true;
+    document.getElementById('btn-warmup-skip').disabled = true;
+
+    const match = matchDictWord(warmupState.cat.id, raw, warmupState.letter);
+    if (match) {
+      playSound('land');
+      fb.className = 'warmup-feedback ok';
+      fb.innerText = match.fuzzy
+        ? `✓ כל הכבוד! זוהה כ: "${match.item}"`
+        : `✓ תשובה מצוינת! "${match.item}" קיים במילון`;
+    } else {
+      fb.className = 'warmup-feedback bad';
+      fb.innerText = `לא נמצא במאגר באות ${warmupState.letter}׳`;
+    }
+    setTimeout(() => advanceWarmup(Boolean(match)), 850);
+  }
+
+  document.getElementById('btn-warmup-check').onclick = checkWarmup;
+  document.getElementById('btn-warmup-skip').onclick = () => {
+    if (warmupLocked || warmupAttempts >= MAX_WARMUP) return;
+    advanceWarmup(false);
+  };
+  document.getElementById('warmup-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      checkWarmup();
+    }
+  });
+  pickWarmupPrompt();
 })();
 
 function savePlayerName(name) {
@@ -1461,9 +1955,17 @@ function renderHostSettingsControls() {
   const botBtn = document.getElementById('btn-toggle-bot');
   botBtn.classList.toggle('active', Boolean(s.useBot));
   botBtn.innerText = s.useBot ? '🤖 שחק נגד יריב בוט: פעיל' : '🤖 שחק נגד יריב בוט: כבוי';
+
+  const diffGroup = document.getElementById('bot-diff-group');
+  diffGroup.classList.toggle('hidden', !s.useBot);
+  const activeDiff = s.botDifficulty || 'medium';
+  diffGroup.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.diff === activeDiff);
+  });
 }
 
 function syncHostSettings() {
+  saveHostSettings();
   renderSettingsSummary();
   if (!isSolo) broadcastState();
 }
@@ -1495,6 +1997,13 @@ document.getElementById('btn-toggle-bot').onclick = () => {
   renderSettingsSummary();
   renderRoomPlayers();
 };
+document.querySelectorAll('#bot-diff-group .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    state.settings.botDifficulty = btn.dataset.diff || 'medium';
+    saveHostSettings();
+    renderHostSettingsControls();
+  };
+});
 
 function toggleCategorySetting(catId) {
   if (!isHost) return;
@@ -1579,8 +2088,8 @@ function startRoundUI() {
   form.innerHTML = activeCats.map((c, idx) => {
     const hint = idx === activeCats.length - 1 ? 'done' : 'next';
     return `
-      <div class="cat-box">
-        <label>${c.label}</label>
+      <div class="cat-box" id="cat-box-${c.id}">
+        <label><span>${c.label}</span><span class="cat-status" id="st-${c.id}"></span></label>
         <input type="text" id="inp-${c.id}" enterkeyhint="${hint}" placeholder="הקלד ${c.label}..." autocomplete="off" />
       </div>
     `;
@@ -1620,27 +2129,39 @@ function startRoundUI() {
       stamp.classList.remove('rolling');
       stamp.innerText = state.letter;
       playSound('land');
+      if (!hasSubmittedRound && activeCats.length) {
+        const firstInp = document.getElementById('inp-' + activeCats[0].id);
+        if (firstInp) firstInp.focus();
+      }
     }
   }, 85);
 
   // Timer (Count-up or Count-down)
   const limit = state.settings.roundTimeSec || 0;
   let elapsed = 0;
+  const timerEl = document.getElementById('timer-label');
+  timerEl.classList.remove('timer-urgent');
   const formatTime = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  document.getElementById('timer-label').innerText = limit ? formatTime(limit) : '00:00';
+  timerEl.innerText = limit ? formatTime(limit) : '00:00';
 
   timerInterval = setInterval(() => {
     elapsed++;
     if (limit > 0) {
       const rem = Math.max(0, limit - elapsed);
-      document.getElementById('timer-label').innerText = formatTime(rem);
+      timerEl.innerText = formatTime(rem);
+      if (rem > 0 && rem <= 10) {
+        timerEl.classList.add('timer-urgent');
+        playSound('tick');
+      } else {
+        timerEl.classList.remove('timer-urgent');
+      }
       if (rem === 0 && isHost && !hasSubmittedRound) {
         clearInterval(timerInterval);
         if (!isSolo) broadcast({ type: 'FORCE_SUBMIT' });
         submitMyAnswers();
       }
     } else {
-      document.getElementById('timer-label').innerText = formatTime(elapsed);
+      timerEl.innerText = formatTime(elapsed);
     }
   }, 1000);
 
@@ -1653,6 +2174,10 @@ function startRoundUI() {
 let botAnswers = {};
 function startBotOpponent(activeCats) {
   botAnswers = {};
+  const diff = state.settings.botDifficulty || 'medium';
+  const cfg = diff === 'easy'
+    ? { delay: 4800, acc: 0.6 }
+    : (diff === 'hard' ? { delay: 2000, acc: 0.95 } : { delay: 3200, acc: 0.8 });
   const order = activeCats.slice().sort(() => Math.random() - 0.5);
   let idx = 0;
   botInterval = setInterval(() => {
@@ -1665,8 +2190,7 @@ function startBotOpponent(activeCats) {
       return;
     }
     const cat = order[idx++];
-    // Bot succeeds ~80% of categories if valid dictionary answers exist
-    if (Math.random() < 0.8) {
+    if (Math.random() < cfg.acc) {
       const choices = getExampleAnswers(cat.id, state.letter, 5);
       if (choices.length) {
         botAnswers[cat.id] = choices[Math.floor(Math.random() * choices.length)];
@@ -1674,7 +2198,7 @@ function startBotOpponent(activeCats) {
     }
     state.progress.bot = Object.keys(botAnswers).length;
     renderLiveProgress();
-  }, 3200);
+  }, cfg.delay);
 }
 
 function getFilledCount() {
@@ -1703,7 +2227,28 @@ function updateFillProgressUI() {
   }
 }
 
+function updateCategoryLetterIndicators() {
+  getActiveCategories().forEach(c => {
+    const inp = document.getElementById('inp-' + c.id);
+    const box = document.getElementById('cat-box-' + c.id);
+    const st = document.getElementById('st-' + c.id);
+    if (!inp || !box || !st) return;
+    const val = inp.value.trim();
+    box.classList.remove('letter-ok', 'letter-warn');
+    if (!val) {
+      st.innerText = '';
+    } else if (startsWithLetter(val, state.letter)) {
+      box.classList.add('letter-ok');
+      st.innerText = '✓';
+    } else {
+      box.classList.add('letter-warn');
+      st.innerText = `אות ${state.letter}׳`;
+    }
+  });
+}
+
 function onCategoryInputChanged() {
+  updateCategoryLetterIndicators();
   updateFillProgressUI();
   const count = getFilledCount();
   state.progress[myId] = count;
@@ -1794,6 +2339,7 @@ function submitMyAnswers() {
   clearAllTimers();
   document.getElementById('current-letter').classList.remove('rolling');
   document.getElementById('current-letter').innerText = state.letter;
+  document.getElementById('timer-label').classList.remove('timer-urgent');
   document.getElementById('stop-countdown-banner').classList.add('hidden');
   updateFillProgressUI();
 
@@ -2066,11 +2612,37 @@ function renderResultsUI() {
   });
   document.getElementById('results-table').innerHTML = html;
 
-  // Scoreboard
-  const sorted = Object.values(state.players).sort((a, b) => b.score - a.score);
-  document.getElementById('scoreboard').innerHTML = sorted.map((p, i) =>
-    `<span class="player-pill">${i === 0 ? '🏆' : '👤'} ${escapeHtml(p.name)}: <strong>${p.score} נק'</strong></span>`
-  ).join('');
+  // Round MVP & Scoreboard with Round Deltas
+  const roundSums = {};
+  playerIds.forEach(pid => {
+    roundSums[pid] = activeCats.reduce((acc, c) => acc + (state.roundScores[pid]?.[c.id]?.pts || 0), 0);
+  });
+  const mvpBanner = document.getElementById('round-mvp-banner');
+  const maxRoundPts = Math.max(0, ...playerIds.map(pid => roundSums[pid]));
+  if (playerIds.length > 1) {
+    const winners = playerIds.filter(pid => roundSums[pid] === maxRoundPts && maxRoundPts > 0);
+    if (winners.length === 1) {
+      mvpBanner.innerText = `🏅 אלוף הסיבוב: ${state.players[winners[0]].name} (+${maxRoundPts} נק׳)`;
+      mvpBanner.classList.remove('hidden');
+    } else if (winners.length > 1) {
+      const names = winners.map(pid => state.players[pid].name).join(' ו-');
+      mvpBanner.innerText = `🤝 שוויון בראש הסיבוב: ${names} (+${maxRoundPts} נק׳)`;
+      mvpBanner.classList.remove('hidden');
+    } else {
+      mvpBanner.classList.add('hidden');
+    }
+  } else if (playerIds.length === 1) {
+    mvpBanner.innerText = `📝 ניקוד בסיבוב זה: +${roundSums[playerIds[0]]} נק׳`;
+    mvpBanner.classList.remove('hidden');
+  } else {
+    mvpBanner.classList.add('hidden');
+  }
+
+  const sorted = Object.entries(state.players).sort(([, a], [, b]) => b.score - a.score);
+  document.getElementById('scoreboard').innerHTML = sorted.map(([pid, p], i) => {
+    const delta = roundSums[pid] || 0;
+    return `<span class="player-pill">${i === 0 ? '🏆' : '👤'} ${escapeHtml(p.name)}: <strong>${p.score} נק'</strong> <span style="opacity:0.75;font-size:11px;">(+${delta})</span></span>`;
+  }).join('');
 
   renderReadyStatus();
 }
